@@ -8,4 +8,4 @@ pages_build_output_dir = "public"
 [[d1_databases]]
 binding = "DB"
 database_name = "autoclassroom-db"
-database_id = "685db321-1f5c-4d08-8a0a-2b4b1a036c63"
+database_id = "1141f12c-e04f-4c1a-9025-7175546643f6"
