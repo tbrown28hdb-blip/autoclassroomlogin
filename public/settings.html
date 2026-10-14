@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⚙</text></svg>">
+    <title>Settings - Autoclassroom</title>
+    <style>
+        :root {
+            --primary-bg-color: #ff0000;
+            --main-bg-color: #000000;
+        }
+        body { 
+            font-family: Arial, sans-serif; 
+            padding: 50px; 
+            background: var(--main-bg-color);
+            color: var(--primary-bg-color); 
+            text-align: center; 
+        }
+        .settings-card { 
+            background: var(--main-bg-color); 
+            padding: 30px; 
+            border-radius: 20px; 
+            max-width: 700px; 
+            margin: auto; 
+            border: 3px solid var(--primary-bg-color); 
+            box-sizing: border-box;
+        }
+        h2, h3, h4 { color: var(--primary-bg-color); }
+        label { font-size: 16px; display: block; margin-bottom: 5px; }
+        input[type="color"] { 
+            width: 80px; 
+            height: 40px; 
+            border: none; 
+            cursor: pointer;
+            vertical-align: middle;
+            margin-top: 10px;
+            background: none; 
+            transform: translateY(-5px);
+        }
+        .btn {
+            background: none;
+            border: 3px solid var(--primary-bg-color);
+            color: var(--primary-bg-color);
+            padding: 12px 25px;
+            font-weight: bold;
+            border-radius: 10px;
+            cursor: pointer;
+            margin-top: 30px;
+            font-size: 18px;
+        }
+        .btn:hover {
+            background: var(--primary-bg-color);
+            color: var(--main-bg-color);
+        }
+        input[type="text"] {
+            background: var(--main-bg-color);
+            border: 2px solid var(--primary-bg-color);
+            color: var(--primary-bg-color);
+            padding: 8px;
+            border-radius: 8px;
+            font-size: 14px;
+            box-sizing: border-box;
+            outline: none;
+        }
+        .input-row {
+            display: flex;
+            align-items: center;      
+            justify-content: center;
+            gap: 15px;
+            margin-top: 10px;
+            margin-bottom: 10px;
+        }
+        .lesson-input-group {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px dashed var(--primary-bg-color);
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 10px;
+            text-align: left;
+        }
+        .lesson-input-group label {
+            font-size: 14px;
+            font-weight: bold;
+            margin-bottom: 3px;
+        }
+        .lesson-fields {
+            display: flex;
+            gap: 10px;
+        }
+        .lesson-fields input {
+            flex: 1;
+        }
+    </style>
+</head>
+<body>
+
+<div class="settings-card">
+    <h2>Dashboard Settings</h2>
+    
+    <!-- ROW 1: Accent Color -->
+    <div style="margin-top: 20px;">
+        <label for="colorPicker">Accent Color Variable:</label>
+        <div class="input-row">
+            <input type="color" id="colorPicker" oninput="updateLivePreview(this.value)">
+            <input type="text" id="accentHex" placeholder="FF0000" maxlength="7" oninput="updateAccentFromHex(this.value)" style="width: 100px; text-align: center;">
+        </div>
+    </div>
+
+    <!-- ROW 2: Background Color -->
+    <div style="margin-top: 20px;">
+        <label for="bgPicker">Background Color Variable:</label>
+        <div class="input-row">
+            <input type="color" id="bgPicker" oninput="updateBgPreview(this.value)">
+            <input type="text" id="bgHex" placeholder="000000" maxlength="7" oninput="updateBgFromHex(this.value)" style="width: 100px; text-align: center;">
+        </div>
+    </div>
+
+    <!-- ROW 3: Custom Classroom Link -->
+    <div style="margin-top: 20px;">
+        <label for="customLinkInput">General Custom Link:</label>
+        <div class="input-row">
+            <input type="text" id="customLinkInput" placeholder="https://..." style="width: 100%;">
+        </div>
+    </div>
+
+    <hr style="border: 1px solid var(--primary-bg-color); margin: 30px 0;">
+
+    <h3>Timetable Editor (Week 1 & Week 2)</h3>
+    <p style="font-size: 13px; opacity: 0.8;">Configure names and links for every period of the week.</p>
+
+    <div id="timetable-editor-container">
+        <!-- Dynamically generated via JavaScript -->
+    </div>
+
+    <button class="btn" onclick="saveSettings()">Save & Return</button>
+    <p id="status-msg" style="margin-top: 15px; font-weight: bold;"></p>
+</div>
+
+<script>
+    const picker = document.getElementById('colorPicker');
+    const hexInput = document.getElementById('accentHex');
+    const bgPicker = document.getElementById('bgPicker');
+    const bgHexInput = document.getElementById('bgHex');
+    const linkInput = document.getElementById('customLinkInput');
+    const container = document.getElementById('timetable-editor-container');
+
+    const currentUser = localStorage.getItem('autoclassroom_user');
+
+    const weeks = ["Week 1", "Week 2"];
+    const days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
+    const periods = ["Period 1", "Period 2", "Period 3", "Period 4", "Period 5"];
+
+    // Load theme colors locally
+    const savedColor = localStorage.getItem('themeColor') || '#ff0000';
+    const savedBgColor = localStorage.getItem('bgColor') || '#000000';
+    
+    picker.value = savedColor;
+    hexInput.value = savedColor;
+    document.documentElement.style.setProperty('--primary-bg-color', savedColor);
+
+    bgPicker.value = savedBgColor;
+    bgHexInput.value = savedBgColor;
+    document.documentElement.style.setProperty('--main-bg-color', savedBgColor);
+
+    // Build Form Inputs & Load Data from D1 Database on Load
+    window.addEventListener('DOMContentLoaded', async () => {
+        let existingSchedule = { "Week 1": {}, "Week 2": {} };
+
+        if (currentUser) {
+            try {
+                const res = await fetch(`/api/auth?t=${Date.now()}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ action: 'get_user', username: currentUser })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    if (data.custom_link) linkInput.value = data.custom_link;
+                    if (data.schedule) {
+                        try { existingSchedule = JSON.parse(data.schedule); } catch(e) {}
+                    }
+                }
+            } catch(e) {
+                console.error("Could not load user data", e);
+            }
+        }
+
+        // Generate UI structure for weeks, days, and periods
+        weeks.forEach(week => {
+            let weekDiv = document.createElement('div');
+            weekDiv.innerHTML = `<h3 style="margin-top: 25px; border-bottom: 2px solid var(--primary-bg-color); padding-bottom: 5px;">${week}</h3>`;
+            
+            days.forEach(day => {
+                let dayDiv = document.createElement('div');
+                dayDiv.style.margin = "15px 0";
+                dayDiv.innerHTML = `<h4 style="text-align: left; margin-bottom: 5px;">${day}</h4>`;
+
+                periods.forEach(period => {
+                    let lessonData = existingSchedule[week]?.[day]?.[period] || { name: "", link: "" };
+                    let lName = typeof lessonData === 'object' ? (lessonData.name || "") : lessonData;
+                    let lLink = typeof lessonData === 'object' ? (lessonData.link || "") : "";
+
+                    let row = document.createElement('div');
+                    row.className = 'lesson-input-group';
+                    row.innerHTML = `
+                        <label>${period}</label>
+                        <div class="lesson-fields">
+                            <input type="text" class="lesson-name" data-week="${week}" data-day="${day}" data-period="${period}" placeholder="Lesson Name (e.g. Physics - Inspire)" value="${lName}">
+                            <input type="text" class="lesson-link" data-week="${week}" data-day="${day}" data-period="${period}" placeholder="Classroom URL (https://...)" value="${lLink}">
+                        </div>
+                    `;
+                    dayDiv.appendChild(row);
+                });
+                weekDiv.appendChild(dayDiv);
+            });
+            container.appendChild(weekDiv);
+        });
+    });
+
+    function updateLivePreview(color) {
+        document.documentElement.style.setProperty('--primary-bg-color', color);
+        hexInput.value = color;
+    }
+    
+    function updateAccentFromHex(color) {
+        if (!color.startsWith('#')) color = '#' + color;
+        if (color.length === 7) {
+            document.documentElement.style.setProperty('--primary-bg-color', color);
+            picker.value = color; 
+        }
+    }
+
+    function updateBgPreview(color) {
+        document.documentElement.style.setProperty('--main-bg-color', color);
+        bgHexInput.value = color;
+    }
+
+    function updateBgFromHex(color) {
+        if (!color.startsWith('#')) color = '#' + color;
+        if (color.length === 7) {
+            document.documentElement.style.setProperty('--main-bg-color', color);
+            bgPicker.value = color; 
+        }
+    }
+
+    // --- SAVE AND RETURN ---
+    async function saveSettings() {
+        const selectedColor = picker.value;
+        const selectedBgColor = bgPicker.value;
+        const customLinkVal = linkInput.value.trim();
+        const statusMsg = document.getElementById('status-msg');
+        
+        localStorage.setItem('themeColor', selectedColor);
+        localStorage.setItem('bgColor', selectedBgColor);
+        document.documentElement.style.setProperty('--main-bg-color', selectedBgColor);
+
+        // Gather full timetable data from all inputs
+        let newSchedule = { "Week 1": {}, "Week 2": {} };
+
+        weeks.forEach(week => {
+            newSchedule[week] = {};
+            days.forEach(day => {
+                newSchedule[week][day] = {};
+                periods.forEach(period => {
+                    const nameInput = document.querySelector(`.lesson-name[data-week="${week}"][data-day="${day}"][data-period="${period}"]`);
+                    const linkInputElem = document.querySelector(`.lesson-link[data-week="${week}"][data-day="${day}"][data-period="${period}"]`);
+                    
+                    newSchedule[week][day][period] = {
+                        name: nameInput ? nameInput.value.trim() : "",
+                        link: linkInputElem ? linkInputElem.value.trim() : ""
+                    };
+                });
+            });
+        });
+
+        statusMsg.style.color = "var(--primary-bg-color)";
+        statusMsg.innerText = "Saving settings to database...";
+
+        if (currentUser) {
+            try {
+                const res = await fetch(`/api/auth?t=${Date.now()}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        action: 'update_data',
+                        username: currentUser,
+                        custom_link: customLinkVal,
+                        schedule: JSON.stringify(newSchedule)
+                    })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    statusMsg.innerText = "Saved successfully! Redirecting...";
+                    setTimeout(() => { window.location.href = "index.html"; }, 800);
+                    return;
+                } else {
+                    statusMsg.innerText = "Error saving to database.";
+                }
+            } catch(e) {
+                statusMsg.innerText = "Network error saving settings.";
+            }
+        } else {
+            window.location.href = "index.html";
+        }
+    }
+</script>
+
+</body>
+</html>
