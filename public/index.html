@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🏫</text></svg>">
+    <title>AutoClassroom</title>
+    <style>
+        :root {
+            --primary-bg-color: #ff0000;
+            --primary-color: #000000; 
+            --main-bg-color: #000000;
+        }
+        body { 
+            font-family: Arial, sans-serif; 
+            padding: 100px; 
+            background: var(--main-bg-color); 
+            text-align: center; 
+            transition: background 0.3s ease;
+        }
+        .container { 
+            background: var(--main-bg-color); 
+            padding: 20px; 
+            border-radius: 30px; 
+            max-width: 600px; 
+            margin: auto; 
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1); 
+            border: 3px solid var(--primary-bg-color); 
+        }
+        h2 { color: var(--primary-bg-color); margin-bottom: 5px; font-size: 60px }
+        #week-display { font-size: 30px; color: var(--primary-bg-color); font-weight: bold; margin-bottom: 15px; }
+        #clock { font-size: 50px; margin: 10px 0; color: var(--primary-bg-color); font-family: monospace; }
+        #status { font-weight: bold; color: var(--primary-bg-color); margin-top: 20px; font-size: 20px }
+    </style>
+</head>
+<body>
+    <button type="button" onclick="window.location.href='settings.html'" style="
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    background: none;
+    border: 3px solid var(--primary-bg-color);
+    border-radius: 10px;
+    padding: 8px 15px;
+    color: var(--primary-bg-color);
+    font-weight: bold;
+    cursor: pointer;
+    font-size: 16px;
+">
+    <img src="images/Settings.png" alt="Settings" style="width: 60px; height: 56px; border-radius: 8px;">
+</button>
+
+<div class="container">
+    <h2>Autoclassroom</h2>
+    <div id="week-display">Getting Week</div>
+    <div id="clock">00:00:00</div>
+    <div id="status">Getting Lesson</div>
+    <div id="next-lesson" style="font-size: 16px; color: var(--primary-bg-color); margin-top: 15px; font-style: italic;">Next up: --</div>
+</div>
+<button type="button" onclick="window.open('https://mail.google.com/mail/u/0/#inbox', 'blank_')" style="
+    background: none; 
+    border: 5px solid var(--primary-bg-color); 
+    padding: 0px; 
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 15px;
+    margin-top: 15px;
+    margin-right: 50px;
+">
+    <img src="images/Gmail.png" alt="Gmail" style="width: 50px; height: 50px; border-radius: 15px;">
+</button>
+<button type="button" onclick="window.open('https://drive.google.com/drive/u/0/home?lfhs=2', 'blank_')" style="
+    background: none; 
+    border: 5px solid var(--primary-bg-color); 
+    padding: 0px; 
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 15px;
+    margin-top: 15px;
+    margin-right: 50px;
+">
+    <img src="images/Drive.png" alt="Google Drive" style="width: 50px; height: 50px; border-radius: 15px;">
+</button>
+<button type="button" onclick="window.open('https://docs.google.com/document/u/0/?tgif=d', 'blank_')" style="
+    background: none; 
+    border: 5px solid var(--primary-bg-color); 
+    padding: 0px; 
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 15px;
+    margin-top: 15px;
+">
+    <img src="images/Docs.png" alt="Docs" style="width: 50px; height: 50px; border-radius: 15px;">
+</button>
+<button type="button" onclick="window.open('https://docs.google.com/presentation/u/0/?tgif=d', 'blank_')" style="
+    background: none; 
+    border: 5px solid var(--primary-bg-color); 
+    padding: 0px; 
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 15px;
+    margin-top: 15px;
+    margin-left: 50px;
+">
+    <img src="images/Slides.png" alt="Slides" style="width: 50px; height: 50px; border-radius: 15px;">
+</button>
+<button type="button" onclick="window.open('https://docs.google.com/spreadsheets/u/0/?tgif=d', 'blank_')" style="
+    background: none; 
+    border: 5px solid var(--primary-bg-color); 
+    padding: 0px; 
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 15px;
+    margin-top: 15px;
+    margin-left: 50px;
+">
+    <img src="images/Sheets.png" alt="Spreadsheets" style="width: 50px; height: 50px; border-radius: 15px;">
+</button>
+<script>
+const savedColor = localStorage.getItem('themeColor');
+if (savedColor) {
+    document.documentElement.style.setProperty('--primary-bg-color', savedColor);
+}
+
+const savedBgColor = localStorage.getItem('bgColor');
+if (savedBgColor) {
+    document.documentElement.style.setProperty('--main-bg-color', savedBgColor);
+}
+
+// Session check
+let currentUser = localStorage.getItem('autoclassroom_user');
+if (!currentUser) {
+    window.location.href = 'login.html'; // Or fallback to prompt if not using login.html
+}
+
+let timetableLinks = { "Week 1": {}, "Week 2": {} };
+
+const regularSchedule = [
+    { name: "Period 1", start: "09:00", end: "10:05" },
+    { name: "Period 2", start: "10:05", end: "11:10" }, 
+    { name: "Period 3", start: "11:30", end: "12:30" }, 
+    { name: "Period 4", start: "13:20", end: "14:20" },
+    { name: "Period 5", start: "14:20", end: "15:20" }
+];
+
+const wednesdaySchedule = [
+    { name: "Period 1", start: "09:10", end: "10:15" },
+    { name: "Period 2", start: "10:15", end: "11:20" },
+    { name: "Period 3", start: "11:40", end: "12:40" },
+    { name: "Period 4", start: "13:30", end: "14:30" }
+];
+
+const daysMap = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+let lastOpenedKey = "";
+
+function timeToMinutes(timeStr) {
+    const [hours, minutes] = timeStr.split(':').map(Number);
+    return (hours * 60) + minutes;
+}
+
+function getLessonWeek() {
+    const anchorMonday = new Date('2026-08-31T00:00:00'); 
+    const now = new Date();
+    const diffTime = now - anchorMonday;
+    const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
+    const weeksPassed = Math.floor(diffDays / 7);
+    return (weeksPassed % 2 === 0) ? "Week 1" : "Week 2";
+}
+
+window.addEventListener('DOMContentLoaded', async () => {
+    if (currentUser) {
+        try {
+            const res = await fetch(`/api/auth?t=${Date.now()}`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ action: 'get_user', username: currentUser })
+            });
+            const data = await res.json();
+            if (data.success && data.schedule) {
+                try {
+                    timetableLinks = JSON.parse(data.schedule);
+                } catch(e) {}
+            }
+        } catch(e) {
+            console.error("Could not load schedule from D1", e);
+        }
+    }
+    setInterval(checkSchedule, 1000);
+});
+
+function checkSchedule() {
+    const now = new Date();
+    const dayIndex = now.getDay(); 
+    const hours = String(now.getHours()).padStart(2, '0');
+    const minutes = String(now.getMinutes()).padStart(2, '0');
+    const currentTimeStr = `${hours}:${minutes}`;
+    const currentMinutes = timeToMinutes(currentTimeStr);
+    
+    document.getElementById('clock').innerText = now.toLocaleTimeString();
+    const currentWeekType = getLessonWeek();
+    const currentDayName = daysMap[dayIndex];
+    document.getElementById('week-display').innerText = `${currentWeekType} — ${currentDayName}`;
+
+    if (dayIndex === 0 || dayIndex === 6) {
+        document.getElementById('status').innerText = "Weekend";
+        document.getElementById('next-lesson').innerText = "";
+        return;
+    }
+
+    const activeSchedule = (dayIndex === 3) ? wednesdaySchedule : regularSchedule;
+    
+    const currentLessonIndex = activeSchedule.findIndex(lesson => {
+        const startMin = timeToMinutes(lesson.start);
+        const endMin = timeToMinutes(lesson.end);
+        return currentMinutes >= startMin && currentMinutes < endMin;
+    });
+
+    if (currentLessonIndex !== -1) {
+        const currentLesson = activeSchedule[currentLessonIndex];
+        const currentSlotKey = `${currentWeekType}-${currentDayName}-${currentLesson.name}`;
+        
+        const dayData = timetableLinks[currentWeekType]?.[currentDayName];
+        const lessonData = dayData ? dayData[currentLesson.name] : null;
+        
+        const lessonName = lessonData ? (lessonData.name || currentLesson.name) : currentLesson.name;
+        const targetLink = lessonData ? (lessonData.link || "") : "";
+
+        if (lastOpenedKey !== currentSlotKey) {
+            lastOpenedKey = currentSlotKey;
+            
+            if (targetLink && targetLink.startsWith("http")) {
+                document.getElementById('status').innerText = `Current block: ${lessonName}. Launching tab...`;
+                window.open(targetLink, "school_classroom_tab");
+            } else {
+                document.getElementById('status').innerText = `In ${currentLesson.name} (${lessonName}), but no link is set.`;
+            }
+        } else {
+            document.getElementById('status').innerText = `Active Session: ${lessonName} (${currentLesson.name})`;
+        }
+    } else {
+        document.getElementById('status').innerText = "No Active Lesson";
+    }
+
+    let nextLessonIndex = -1;
+
+    if (currentLessonIndex !== -1) {
+        nextLessonIndex = currentLessonIndex + 1;
+    } else {
+        nextLessonIndex = activeSchedule.findIndex(lesson => currentMinutes < timeToMinutes(lesson.start));
+    }
+
+    if (nextLessonIndex !== -1 && nextLessonIndex < activeSchedule.length) {
+        const nextLessonConfig = activeSchedule[nextLessonIndex];
+        const nextDayData = timetableLinks[currentWeekType]?.[currentDayName];
+        const nextLessonData = nextDayData ? nextDayData[nextLessonConfig.name] : null;
+        const nextName = nextLessonData ? (nextLessonData.name || nextLessonConfig.name) : "Free / No Lesson";
+        
+        document.getElementById('next-lesson').innerText = `Next up: ${nextName} (${nextLessonConfig.name} at ${nextLessonConfig.start})`;
+    } else {
+        document.getElementById('next-lesson').innerText = "No more lessons today!";
+    }
+}
+</script>
+
+</body>
+</html>
