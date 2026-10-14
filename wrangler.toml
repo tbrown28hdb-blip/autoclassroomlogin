@@ -1,0 +1,11 @@
+name = "autoclassroom"
+compatibility_date = "2026-01-01"
+pages_build_output_dir = "public"
+
+[vars]
+# Add any environment variables if needed
+
+[[d1_databases]]
+binding = "DB"
+database_name = "autoclassroom-db"
+database_id = "685db321-1f5c-4d08-8a0a-2b4b1a036c63"
