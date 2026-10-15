@@ -186,7 +186,7 @@
         }
 
         // Generate UI structure for weeks, days, and periods
-        weeks.forEach(week => {
+weeks.forEach(week => {
     let weekDiv = document.createElement('div');
     weekDiv.innerHTML = `<h3 style="margin-top: 25px; border-bottom: 2px solid var(--primary-bg-color); padding-bottom: 5px;">${week}</h3>`;
     
@@ -195,7 +195,7 @@
         dayDiv.style.margin = "15px 0";
         dayDiv.innerHTML = `<h4 style="text-align: left; margin-bottom: 5px;">${day}</h4>`;
 
-        // Limits Wednesday to 4 periods
+        // Safely limits Wednesday to 4 periods
         let dayPeriods = day === 'Wednesday' ? periods.slice(0, 4) : periods;
 
         dayPeriods.forEach(period => {
@@ -216,9 +216,10 @@
         });
         weekDiv.appendChild(dayDiv);
     });
-
     container.appendChild(weekDiv);
-}); // This correctly closes the weeks.forEach loop
+});
+    }); // Keeps your original outer function closure intact
+
 
 
     function updateLivePreview(color) {
