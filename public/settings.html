@@ -139,7 +139,8 @@
 
     const weeks = ["Week 1", "Week 2"];
     const days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
-    const periods = ["Period 1", "Period 2", "Period 3", "Period 4", "Period 5"];
+    const defaultPeriods = ["Period 1", "Period 2", "Period 3", "Period 4", "Period 5"];
+    const wednesdayPeriods = ["Period 1", "Period 2", "Period 3", "Period 4"];
 
     // Load theme colors locally
     const savedColor = localStorage.getItem('themeColor') || '#ffffff';
@@ -185,7 +186,9 @@
                 dayDiv.style.margin = "15px 0";
                 dayDiv.innerHTML = `<h4 style="text-align: left; margin-bottom: 5px;">${day}</h4>`;
 
-                periods.forEach(period => {
+                const activePeriods = (day === "Wednesday") ? wednesdayPeriods : defaultPeriods;
+
+                activePeriods.forEach(period => {
                     let lessonData = existingSchedule[week]?.[day]?.[period] || { name: "", link: "" };
                     let lName = typeof lessonData === 'object' ? (lessonData.name || "") : lessonData;
                     let lLink = typeof lessonData === 'object' ? (lessonData.link || "") : "";
@@ -250,7 +253,8 @@
             newSchedule[week] = {};
             days.forEach(day => {
                 newSchedule[week][day] = {};
-                periods.forEach(period => {
+                const activePeriods = (day === "Wednesday") ? wednesdayPeriods : defaultPeriods;
+                activePeriods.forEach(period => {
                     const nameInput = document.querySelector(`.lesson-name[data-week="${week}"][data-day="${day}"][data-period="${period}"]`);
                     const linkInputElem = document.querySelector(`.lesson-link[data-week="${week}"][data-day="${day}"][data-period="${period}"]`);
                     
