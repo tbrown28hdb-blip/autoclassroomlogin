@@ -155,19 +155,6 @@
     const defaultPeriods = ["Period 1", "Period 2", "Period 3", "Period 4", "Period 5"];
     const wednesdayPeriods = ["Period 1", "Period 2", "Period 3", "Period 4"];
 
-    // Load theme colors locally
-    const savedColor = localStorage.getItem('themeColor') || '#ffffff';
-    const savedBgColor = localStorage.getItem('bgColor') || '#000000';
-    
-    picker.value = savedColor;
-    hexInput.value = savedColor;
-    document.documentElement.style.setProperty('--primary-bg-color', savedColor);
-
-    bgPicker.value = savedBgColor;
-    bgHexInput.value = savedBgColor;
-    document.documentElement.style.setProperty('--main-bg-color', savedBgColor);
-
-    // Build Form Inputs & Load Data from D1 Database on Load
     window.addEventListener('DOMContentLoaded', async () => {
         let existingSchedule = { "Week 1": {}, "Week 2": {} };
 
@@ -180,6 +167,16 @@
                 });
                 const data = await res.json();
                 if (data.success) {
+                    if (data.theme_color) {
+                        picker.value = data.theme_color;
+                        hexInput.value = data.theme_color;
+                        document.documentElement.style.setProperty('--primary-bg-color', data.theme_color);
+                    }
+                    if (data.bg_color) {
+                        bgPicker.value = data.bg_color;
+                        bgHexInput.value = data.bg_color;
+                        document.documentElement.style.setProperty('--main-bg-color', data.bg_color);
+                    }
                     if (data.schedule) {
                         try { existingSchedule = JSON.parse(data.schedule); } catch(e) {}
                     }
@@ -189,7 +186,6 @@
             }
         }
 
-        // Generate UI structure for weeks, days, and periods
         weeks.forEach(week => {
             let weekDiv = document.createElement('div');
             weekDiv.innerHTML = `<h3 style="margin-top: 25px; border-bottom: 2px solid var(--primary-bg-color); padding-bottom: 5px;">${week}</h3>`;
@@ -249,23 +245,16 @@
         }
     }
 
-    // --- LOG OUT ---
     function logoutUser() {
         localStorage.removeItem('autoclassroom_user');
         window.location.href = 'login.html';
     }
 
-    // --- SAVE AND RETURN ---
     async function saveSettings() {
         const selectedColor = picker.value;
         const selectedBgColor = bgPicker.value;
         const statusMsg = document.getElementById('status-msg');
         
-        localStorage.setItem('themeColor', selectedColor);
-        localStorage.setItem('bgColor', selectedBgColor);
-        document.documentElement.style.setProperty('--main-bg-color', selectedBgColor);
-
-        // Gather full timetable data from all inputs
         let newSchedule = { "Week 1": {}, "Week 2": {} };
 
         weeks.forEach(week => {
@@ -296,6 +285,8 @@
                     body: JSON.stringify({
                         action: 'update_data',
                         username: currentUser,
+                        theme_color: selectedColor,
+                        bg_color: selectedBgColor,
                         schedule: JSON.stringify(newSchedule)
                     })
                 });
