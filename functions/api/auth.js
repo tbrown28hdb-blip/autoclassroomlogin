@@ -2,7 +2,6 @@ async function hashPassword(password, saltHex = null) {
     const encoder = new TextEncoder();
     const pepper = globalThis.PEPPER_SECRET || "fallback-secret-if-missing";
     
-    // Generate or parse salt
     let salt;
     if (!saltHex) {
         salt = crypto.getRandomValues(new Uint8Array(16));
@@ -11,7 +10,6 @@ async function hashPassword(password, saltHex = null) {
         salt = new Uint8Array(saltHex.match(/.{1,2}/g).map(byte => parseInt(byte, 16)));
     }
 
-    // Combine password with pepper
     const saltedPassword = password + pepper;
     const keyMaterial = await crypto.subtle.importKey(
         "raw",
@@ -44,7 +42,7 @@ export async function onRequestPost(context) {
     globalThis.PEPPER_SECRET = env.PEPPER_SECRET;
     
     try {
-        const { action, username, password, custom_link, schedule } = await request.json();
+        const { action, username, password, schedule, theme_color, bg_color } = await request.json();
 
         if (!username) {
             return new Response(JSON.stringify({ success: false, error: "Missing username" }), { status: 400, headers: { "Content-Type": "application/json" } });
@@ -59,7 +57,7 @@ export async function onRequestPost(context) {
             const { hash, salt } = await hashPassword(password);
 
             try {
-                await env.DB.prepare("INSERT INTO users (username, password_hash, salt, custom_link, schedule) VALUES (?, ?, ?, '', '{}')")
+                await env.DB.prepare("INSERT INTO users (username, password_hash, salt, schedule, theme_color, bg_color) VALUES (?, ?, ?, '{}', '#ffffff', '#000000')")
                     .bind(username, hash, salt)
                     .run();
 
@@ -91,16 +89,22 @@ export async function onRequestPost(context) {
             return new Response(JSON.stringify({ success: true, message: "Login successful!" }), { status: 200, headers: { "Content-Type": "application/json" } });
         }
 
-        // --- GET & UPDATE USER DATA (Keep existing logic) ---
+        // --- GET USER DATA ---
         if (action === 'get_user') {
-            const user = await env.DB.prepare("SELECT custom_link, schedule FROM users WHERE username = ?").bind(username).first();
+            const user = await env.DB.prepare("SELECT schedule, theme_color, bg_color FROM users WHERE username = ?").bind(username).first();
             if (!user) return new Response(JSON.stringify({ success: false, error: "User not found" }), { status: 404, headers: { "Content-Type": "application/json" } });
-            return new Response(JSON.stringify({ success: true, custom_link: user.custom_link, schedule: user.schedule }), { status: 200, headers: { "Content-Type": "application/json" } });
+            return new Response(JSON.stringify({ 
+                success: true, 
+                schedule: user.schedule,
+                theme_color: user.theme_color || '#ffffff',
+                bg_color: user.bg_color || '#000000'
+            }), { status: 200, headers: { "Content-Type": "application/json" } });
         }
 
+        // --- UPDATE USER DATA ---
         if (action === 'update_data') {
-            await env.DB.prepare("UPDATE users SET custom_link = COALESCE(?, custom_link), schedule = COALESCE(?, schedule) WHERE username = ?")
-                .bind(custom_link || null, schedule || null, username)
+            await env.DB.prepare("UPDATE users SET schedule = COALESCE(?, schedule), theme_color = COALESCE(?, theme_color), bg_color = COALESCE(?, bg_color) WHERE username = ?")
+                .bind(schedule || null, theme_color || null, bg_color || null, username)
                 .run();
             return new Response(JSON.stringify({ success: true }), { status: 200, headers: { "Content-Type": "application/json" } });
         }
