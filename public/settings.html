@@ -102,7 +102,7 @@
         <label for="colorPicker">Accent Color Variable:</label>
         <div class="input-row">
             <input type="color" id="colorPicker" oninput="updateLivePreview(this.value)">
-            <input type="text" id="accentHex" placeholder="FF0000" maxlength="7" oninput="updateAccentFromHex(this.value)" style="width: 100px; text-align: center;">
+            <input type="text" id="accentHex" placeholder="ffffff" maxlength="7" oninput="updateAccentFromHex(this.value)" style="width: 100px; text-align: center;">
         </div>
     </div>
 
@@ -150,8 +150,7 @@
     const days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
     const periods = ["Period 1", "Period 2", "Period 3", "Period 4", "Period 5"];
 
-    // Load theme colors locally
-    const savedColor = localStorage.getItem('themeColor') || '#ff0000';
+    const savedColor = localStorage.getItem('themeColor') || '#ffffff';
     const savedBgColor = localStorage.getItem('bgColor') || '#000000';
     
     picker.value = savedColor;
