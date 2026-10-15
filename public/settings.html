@@ -187,35 +187,39 @@
 
         // Generate UI structure for weeks, days, and periods
         weeks.forEach(week => {
-            let weekDiv = document.createElement('div');
-            weekDiv.innerHTML = `<h3 style="margin-top: 25px; border-bottom: 2px solid var(--primary-bg-color); padding-bottom: 5px;">${week}</h3>`;
-            
-            days.forEach(day => {
-                let dayDiv = document.createElement('div');
-                dayDiv.style.margin = "15px 0";
-                dayDiv.innerHTML = `<h4 style="text-align: left; margin-bottom: 5px;">${day}</h4>`;
+    let weekDiv = document.createElement('div');
+    weekDiv.innerHTML = `<h3 style="margin-top: 25px; border-bottom: 2px solid var(--primary-bg-color); padding-bottom: 5px;">${week}</h3>`;
+    
+    days.forEach(day => {
+        let dayDiv = document.createElement('div');
+        dayDiv.style.margin = "15px 0";
+        dayDiv.innerHTML = `<h4 style="text-align: left; margin-bottom: 5px;">${day}</h4>`;
 
-                periods.forEach(period => {
-                    let lessonData = existingSchedule[week]?.[day]?.[period] || { name: "", link: "" };
-                    let lName = typeof lessonData === 'object' ? (lessonData.name || "") : lessonData;
-                    let lLink = typeof lessonData === 'object' ? (lessonData.link || "") : "";
+        // Limits Wednesday to 4 periods
+        let dayPeriods = day === 'Wednesday' ? periods.slice(0, 4) : periods;
 
-                    let row = document.createElement('div');
-                    row.className = 'lesson-input-group';
-                    row.innerHTML = `
-                        <label>${period}</label>
-                        <div class="lesson-fields">
-                            <input type="text" class="lesson-name" data-week="${week}" data-day="${day}" data-period="${period}" placeholder="Lesson Name (e.g. Physics - Inspire)" value="${lName}">
-                            <input type="text" class="lesson-link" data-week="${week}" data-day="${day}" data-period="${period}" placeholder="Classroom URL (https://...)" value="${lLink}">
-                        </div>
-                    `;
-                    dayDiv.appendChild(row);
-                });
-                weekDiv.appendChild(dayDiv);
-            });
-            container.appendChild(weekDiv);
+        dayPeriods.forEach(period => {
+            let lessonData = existingSchedule[week]?.[day]?.[period] || { name: "", link: "" };
+            let lName = typeof lessonData === 'object' ? (lessonData.name || "") : lessonData;
+            let lLink = typeof lessonData === 'object' ? (lessonData.link || "") : "";
+
+            let row = document.createElement('div');
+            row.className = 'lesson-input-group';
+            row.innerHTML = `
+                <label>${period}</label>
+                <div class="lesson-fields">
+                    <input type="text" class="lesson-name" data-week="${week}" data-day="${day}" data-period="${period}" placeholder="Lesson Name (e.g. Physics - Inspire)" value="${lName}">
+                    <input type="text" class="lesson-link" data-week="${week}" data-day="${day}" data-period="${period}" placeholder="Classroom URL (https://...)" value="${lLink}">
+                </div>
+            `;
+            dayDiv.appendChild(row);
         });
+        weekDiv.appendChild(dayDiv);
     });
+
+    container.appendChild(weekDiv);
+}); // This correctly closes the weeks.forEach loop
+
 
     function updateLivePreview(color) {
         document.documentElement.style.setProperty('--primary-bg-color', color);
