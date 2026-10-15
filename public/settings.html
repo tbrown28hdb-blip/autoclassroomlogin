@@ -115,14 +115,6 @@
         </div>
     </div>
 
-    <!-- ROW 3: Custom Classroom Link -->
-    <div style="margin-top: 20px;">
-        <label for="customLinkInput">General Custom Link:</label>
-        <div class="input-row">
-            <input type="text" id="customLinkInput" placeholder="https://..." style="width: 100%;">
-        </div>
-    </div>
-
     <hr style="border: 1px solid var(--primary-bg-color); margin: 30px 0;">
 
     <h3>Timetable Editor (Week 1 & Week 2)</h3>
@@ -141,7 +133,6 @@
     const hexInput = document.getElementById('accentHex');
     const bgPicker = document.getElementById('bgPicker');
     const bgHexInput = document.getElementById('bgHex');
-    const linkInput = document.getElementById('customLinkInput');
     const container = document.getElementById('timetable-editor-container');
 
     const currentUser = localStorage.getItem('autoclassroom_user');
@@ -150,6 +141,7 @@
     const days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
     const periods = ["Period 1", "Period 2", "Period 3", "Period 4", "Period 5"];
 
+    // Load theme colors locally
     const savedColor = localStorage.getItem('themeColor') || '#ffffff';
     const savedBgColor = localStorage.getItem('bgColor') || '#000000';
     
@@ -174,7 +166,6 @@
                 });
                 const data = await res.json();
                 if (data.success) {
-                    if (data.custom_link) linkInput.value = data.custom_link;
                     if (data.schedule) {
                         try { existingSchedule = JSON.parse(data.schedule); } catch(e) {}
                     }
@@ -185,41 +176,36 @@
         }
 
         // Generate UI structure for weeks, days, and periods
-weeks.forEach(week => {
-    let weekDiv = document.createElement('div');
-    weekDiv.innerHTML = `<h3 style="margin-top: 25px; border-bottom: 2px solid var(--primary-bg-color); padding-bottom: 5px;">${week}</h3>`;
-    
-    days.forEach(day => {
-        let dayDiv = document.createElement('div');
-        dayDiv.style.margin = "15px 0";
-        dayDiv.innerHTML = `<h4 style="text-align: left; margin-bottom: 5px;">${day}</h4>`;
+        weeks.forEach(week => {
+            let weekDiv = document.createElement('div');
+            weekDiv.innerHTML = `<h3 style="margin-top: 25px; border-bottom: 2px solid var(--primary-bg-color); padding-bottom: 5px;">${week}</h3>`;
+            
+            days.forEach(day => {
+                let dayDiv = document.createElement('div');
+                dayDiv.style.margin = "15px 0";
+                dayDiv.innerHTML = `<h4 style="text-align: left; margin-bottom: 5px;">${day}</h4>`;
 
-        // Safely limits Wednesday to 4 periods
-        let dayPeriods = day === 'Wednesday' ? periods.slice(0, 4) : periods;
+                periods.forEach(period => {
+                    let lessonData = existingSchedule[week]?.[day]?.[period] || { name: "", link: "" };
+                    let lName = typeof lessonData === 'object' ? (lessonData.name || "") : lessonData;
+                    let lLink = typeof lessonData === 'object' ? (lessonData.link || "") : "";
 
-        dayPeriods.forEach(period => {
-            let lessonData = existingSchedule[week]?.[day]?.[period] || { name: "", link: "" };
-            let lName = typeof lessonData === 'object' ? (lessonData.name || "") : lessonData;
-            let lLink = typeof lessonData === 'object' ? (lessonData.link || "") : "";
-
-            let row = document.createElement('div');
-            row.className = 'lesson-input-group';
-            row.innerHTML = `
-                <label>${period}</label>
-                <div class="lesson-fields">
-                    <input type="text" class="lesson-name" data-week="${week}" data-day="${day}" data-period="${period}" placeholder="Lesson Name (e.g. Physics - Inspire)" value="${lName}">
-                    <input type="text" class="lesson-link" data-week="${week}" data-day="${day}" data-period="${period}" placeholder="Classroom URL (https://...)" value="${lLink}">
-                </div>
-            `;
-            dayDiv.appendChild(row);
+                    let row = document.createElement('div');
+                    row.className = 'lesson-input-group';
+                    row.innerHTML = `
+                        <label>${period}</label>
+                        <div class="lesson-fields">
+                            <input type="text" class="lesson-name" data-week="${week}" data-day="${day}" data-period="${period}" placeholder="Lesson Name (e.g. Physics)" value="${lName}">
+                            <input type="text" class="lesson-link" data-week="${week}" data-day="${day}" data-period="${period}" placeholder="Classroom URL (https://...)" value="${lLink}">
+                        </div>
+                    `;
+                    dayDiv.appendChild(row);
+                });
+                weekDiv.appendChild(dayDiv);
+            });
+            container.appendChild(weekDiv);
         });
-        weekDiv.appendChild(dayDiv);
     });
-    container.appendChild(weekDiv);
-});
-    }); // Keeps your original outer function closure intact
-
-
 
     function updateLivePreview(color) {
         document.documentElement.style.setProperty('--primary-bg-color', color);
@@ -251,7 +237,6 @@ weeks.forEach(week => {
     async function saveSettings() {
         const selectedColor = picker.value;
         const selectedBgColor = bgPicker.value;
-        const customLinkVal = linkInput.value.trim();
         const statusMsg = document.getElementById('status-msg');
         
         localStorage.setItem('themeColor', selectedColor);
@@ -288,7 +273,6 @@ weeks.forEach(week => {
                     body: JSON.stringify({
                         action: 'update_data',
                         username: currentUser,
-                        custom_link: customLinkVal,
                         schedule: JSON.stringify(newSchedule)
                     })
                 });
