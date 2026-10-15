@@ -47,10 +47,20 @@
             cursor: pointer;
             margin-top: 30px;
             font-size: 18px;
+            display: inline-block;
         }
         .btn:hover {
             background: var(--primary-bg-color);
             color: var(--main-bg-color);
+        }
+        .btn-logout {
+            border-color: #ff4444;
+            color: #ff4444;
+            margin-left: 15px;
+        }
+        .btn-logout:hover {
+            background: #ff4444;
+            color: #ffffff;
         }
         input[type="text"] {
             background: var(--main-bg-color);
@@ -124,7 +134,10 @@
         <!-- Dynamically generated via JavaScript -->
     </div>
 
-    <button class="btn" onclick="saveSettings()">Save & Return</button>
+    <div>
+        <button class="btn" onclick="saveSettings()">Save & Return</button>
+        <button class="btn btn-logout" onclick="logoutUser()">Log Out</button>
+    </div>
     <p id="status-msg" style="margin-top: 15px; font-weight: bold;"></p>
 </div>
 
@@ -234,6 +247,12 @@
             document.documentElement.style.setProperty('--main-bg-color', color);
             bgPicker.value = color; 
         }
+    }
+
+    // --- LOG OUT ---
+    function logoutUser() {
+        localStorage.removeItem('autoclassroom_user');
+        window.location.href = 'login.html';
     }
 
     // --- SAVE AND RETURN ---
