@@ -125,6 +125,7 @@
 ">
     <img src="images/Sheets.png" alt="Spreadsheets" style="width: 50px; height: 50px; border-radius: 15px;">
 </button>
+
 <script>
 // Fallback to local storage on initial load to prevent flashing
 const savedColor = localStorage.getItem('themeColor');
@@ -194,36 +195,19 @@ window.addEventListener('DOMContentLoaded', async () => {
                 }
 
                 // 2. Import theme color from Cloudflare D1 cleanly
-                if (data.themeColor) {
-                    document.documentElement.style.setProperty('--primary-bg-color', data.themeColor);
-                    localStorage.setItem('themeColor', data.themeColor); // Sync cache for next refresh
+                if (data.theme_color) {
+                    document.documentElement.style.setProperty('--primary-bg-color', data.theme_color);
+                    localStorage.setItem('themeColor', data.theme_color); // Sync cache for next refresh
                 }
 
                 // 3. Import main background color from Cloudflare D1 cleanly
-                if (data.bgColor) {
-                    document.documentElement.style.setProperty('--main-bg-color', data.bgColor);
-                    localStorage.setItem('bgColor', data.bgColor); // Sync cache for next refresh
+                if (data.bg_color) {
+                    document.documentElement.style.setProperty('--main-bg-color', data.bg_color);
+                    localStorage.setItem('bgColor', data.bg_color); // Sync cache for next refresh
                 }
             }
         } catch(e) {
             console.error("Could not load schedule or colors from D1", e);
-        }
-    }
-    setInterval(checkSchedule, 1000);
-});
-
-
-            // 2. Map and pull colors dynamically from Cloudflare D1
-                if (data.themeColor) {
-                    document.documentElement.style.setProperty('--primary-bg-color', data.themeColor);
-                    localStorage.setItem('themeColor', data.themeColor); // Sync cache
-                }
-                if (data.bgColor) {
-                    document.documentElement.style.setProperty('--main-bg-color', data.bgColor);
-                    localStorage.setItem('bgColor', data.bgColor); // Sync cache
-                }
-        } catch(e) {
-            console.error("Could not load schedule from D1", e);
         }
     }
     setInterval(checkSchedule, 1000);
