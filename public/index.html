@@ -186,11 +186,32 @@ window.addEventListener('DOMContentLoaded', async () => {
                 body: JSON.stringify({ action: 'get_user', username: currentUser })
             });
             const data = await res.json();
-            if (data.success && data.schedule) {
-                try {
-                    timetableLinks = JSON.parse(data.schedule);
-                } catch(e) {}
+            
+            if (data.success) {
+                // 1. Parse timetable data if it exists
+                if (data.schedule) {
+                    try { timetableLinks = JSON.parse(data.schedule); } catch(e) {}
+                }
+
+                // 2. Import theme color from Cloudflare D1 cleanly
+                if (data.themeColor) {
+                    document.documentElement.style.setProperty('--primary-bg-color', data.themeColor);
+                    localStorage.setItem('themeColor', data.themeColor); // Sync cache for next refresh
+                }
+
+                // 3. Import main background color from Cloudflare D1 cleanly
+                if (data.bgColor) {
+                    document.documentElement.style.setProperty('--main-bg-color', data.bgColor);
+                    localStorage.setItem('bgColor', data.bgColor); // Sync cache for next refresh
+                }
             }
+        } catch(e) {
+            console.error("Could not load schedule or colors from D1", e);
+        }
+    }
+    setInterval(checkSchedule, 1000);
+});
+
 
             // 2. Map and pull colors dynamically from Cloudflare D1
                 if (data.themeColor) {
