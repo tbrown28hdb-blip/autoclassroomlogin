@@ -6,14 +6,14 @@
     <title>Login - Autoclassroom</title>
     <style>
         :root {
-            --primary-bg-color: #ffffff;
+            --primary-highlight-color: #ffffff;
             --main-bg-color: #000000;
         }
         body { 
             font-family: Arial, sans-serif; 
             padding: 50px; 
             background: var(--main-bg-color);
-            color: var(--primary-bg-color); 
+            color: var(--primary-highlight-color); 
             text-align: center; 
         }
         .login-card { 
@@ -22,14 +22,14 @@
             border-radius: 20px; 
             max-width: 400px; 
             margin: auto; 
-            border: 3px solid var(--primary-bg-color); 
+            border: 3px solid var(--primary-highlight-color); 
         }
-        h2 { color: var(--primary-bg-color); margin-bottom: 20px; }
+        h2 { color: var(--primary-highlight-color); margin-bottom: 20px; }
         label { font-size: 16px; display: block; margin-bottom: 5px; text-align: left; margin-left: 35px; }
         input[type="text"], input[type="password"] {
             background: var(--main-bg-color);
-            border: 2px solid var(--primary-bg-color);
-            color: var(--primary-bg-color);
+            border: 2px solid var(--primary-highlight-color);
+            color: var(--primary-highlight-color);
             padding: 10px;
             border-radius: 8px;
             width: 80%;
@@ -41,8 +41,8 @@
         }
         .btn {
             background: none;
-            border: 3px solid var(--primary-bg-color);
-            color: var(--primary-bg-color);
+            border: 3px solid var(--primary-highlight-color);
+            color: var(--primary-highlight-color);
             padding: 10px 20px;
             font-weight: bold;
             border-radius: 10px;
@@ -52,7 +52,7 @@
             width: 85%;
         }
         .btn:hover {
-            background: var(--primary-bg-color);
+            background: var(--primary-highlight-color);
             color: var(--main-bg-color);
         }
         #message {
@@ -82,7 +82,7 @@
 <script>
     const savedColor = localStorage.getItem('themeColor');
     if (savedColor) {
-        document.documentElement.style.setProperty('--primary-bg-color', savedColor);
+        document.documentElement.style.setProperty('--primary-highlight-color', savedColor);
     }
     const savedBgColor = localStorage.getItem('bgColor');
     if (savedBgColor) {
@@ -100,7 +100,7 @@
             return;
         }
 
-        msgElem.style.color = "var(--primary-bg-color)";
+        msgElem.style.color = "var(--primary-highlight-color)";
         msgElem.innerText = actionType === 'login' ? "Logging in..." : "Creating account...";
 
         try {
