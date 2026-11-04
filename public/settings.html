@@ -6,14 +6,14 @@
     <title>Settings - Autoclassroom</title>
     <style>
         :root {
-            --primary-bg-color: #ffffff;
+            --primary-highlight-color: #ffffff;
             --main-bg-color: #000000;
         }
         body { 
             font-family: Arial, sans-serif; 
             padding: 50px; 
             background: var(--main-bg-color);
-            color: var(--primary-bg-color); 
+            color: var(--primary-highlight-color); 
             text-align: center; 
         }
         .settings-card { 
@@ -22,10 +22,10 @@
             border-radius: 20px; 
             max-width: 700px; 
             margin: auto; 
-            border: 3px solid var(--primary-bg-color); 
+            border: 3px solid var(--primary-highlight-color); 
             box-sizing: border-box;
         }
-        h2, h3, h4 { color: var(--primary-bg-color); }
+        h2, h3, h4 { color: var(--primary-highlight-color); }
         label { font-size: 16px; display: block; margin-bottom: 5px; }
         input[type="color"] { 
             width: 80px; 
@@ -39,8 +39,8 @@
         }
         .btn {
             background: none;
-            border: 3px solid var(--primary-bg-color);
-            color: var(--primary-bg-color);
+            border: 3px solid var(--primary-highlight-color);
+            color: var(--primary-highlight-color);
             padding: 12px 25px;
             font-weight: bold;
             border-radius: 10px;
@@ -50,7 +50,7 @@
             display: inline-block;
         }
         .btn:hover {
-            background: var(--primary-bg-color);
+            background: var(--primary-highlight-color);
             color: var(--main-bg-color);
         }
         .btn-logout {
@@ -64,8 +64,8 @@
         }
         input[type="text"] {
             background: var(--main-bg-color);
-            border: 2px solid var(--primary-bg-color);
-            color: var(--primary-bg-color);
+            border: 2px solid var(--primary-highlight-color);
+            color: var(--primary-highlight-color);
             padding: 8px;
             border-radius: 8px;
             font-size: 14px;
@@ -82,7 +82,7 @@
         }
         .lesson-input-group {
             background: rgba(255, 255, 255, 0.03);
-            border: 1px dashed var(--primary-bg-color);
+            border: 1px dashed var(--primary-highlight-color);
             padding: 10px;
             margin: 10px 0;
             border-radius: 10px;
@@ -125,7 +125,7 @@
         </div>
     </div>
 
-    <hr style="border: 1px solid var(--primary-bg-color); margin: 30px 0;">
+    <hr style="border: 1px solid var(--primary-highlight-color); margin: 30px 0;">
 
     <h3>Timetable Editor (Week 1 & Week 2)</h3>
     <p style="font-size: 13px; opacity: 0.8;">Configure names and links for every period of the week.</p>
@@ -170,7 +170,7 @@
                     if (data.theme_color) {
                         picker.value = data.theme_color;
                         hexInput.value = data.theme_color;
-                        document.documentElement.style.setProperty('--primary-bg-color', data.theme_color);
+                        document.documentElement.style.setProperty('--primary-highlight-color', data.theme_color);
                     }
                     if (data.bg_color) {
                         bgPicker.value = data.bg_color;
@@ -188,7 +188,7 @@
 
         weeks.forEach(week => {
             let weekDiv = document.createElement('div');
-            weekDiv.innerHTML = `<h3 style="margin-top: 25px; border-bottom: 2px solid var(--primary-bg-color); padding-bottom: 5px;">${week}</h3>`;
+            weekDiv.innerHTML = `<h3 style="margin-top: 25px; border-bottom: 2px solid var(--primary-highlight-color); padding-bottom: 5px;">${week}</h3>`;
             
             days.forEach(day => {
                 let dayDiv = document.createElement('div');
@@ -220,14 +220,14 @@
     });
 
     function updateLivePreview(color) {
-        document.documentElement.style.setProperty('--primary-bg-color', color);
+        document.documentElement.style.setProperty('--primary-highlight-color', color);
         hexInput.value = color;
     }
     
     function updateAccentFromHex(color) {
         if (!color.startsWith('#')) color = '#' + color;
         if (color.length === 7) {
-            document.documentElement.style.setProperty('--primary-bg-color', color);
+            document.documentElement.style.setProperty('--primary-highlight-color', color);
             picker.value = color; 
         }
     }
@@ -274,7 +274,7 @@
             });
         });
 
-        statusMsg.style.color = "var(--primary-bg-color)";
+        statusMsg.style.color = "var(--primary-highlight-color)";
         statusMsg.innerText = "Saving settings to database...";
 
         if (currentUser) {
@@ -306,7 +306,7 @@
         }
     }
 </script>
-<h3 style="text-align: center; margin-top: 40px;">If you wish to change your username, password, or delete your account,<br> Email <a href="mailto:tbrown.28hdb@clvweb.co.uk" target="_blank" style="color: var(--primary-bg-color);">Tbrown.28hdb@clvweb.co.uk</a> with your request.</h3>
+<h3 style="text-align: center; margin-top: 40px;">If you wish to change your username, password, or delete your account,<br> Email <a href="mailto:tbrown.28hdb@clvweb.co.uk" target="_blank" style="color: var(--primary-highlight-color);">Tbrown.28hdb@clvweb.co.uk</a> with your request.</h3>
 
 </body>
 </html>
