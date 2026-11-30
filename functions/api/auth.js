@@ -108,6 +108,34 @@ export async function onRequestPost(context) {
                 .run();
             return new Response(JSON.stringify({ success: true }), { status: 200, headers: { "Content-Type": "application/json" } });
         }
+        // --- GET OR GENERATE SIRI SHORTCUT LINKS ---
+        if (action === 'get_siri_links') {
+            const user = await env.DB.prepare("SELECT siri_token FROM users WHERE username = ?")
+                .bind(username)
+                .first();
+
+            if (!user) {
+                return new Response(JSON.stringify({ success: false, error: "User not found" }), { status: 404, headers: { "Content-Type": "application/json" } });
+            }
+
+            let token = user.siri_token;
+            if (!token) {
+                token = crypto.randomUUID();
+                await env.DB.prepare("UPDATE users SET siri_token = ? WHERE username = ?")
+                    .bind(token, username)
+                    .run();
+            }
+
+            const base = "https://siri-timetable.darktimestudios.online";
+            return new Response(JSON.stringify({
+                success: true,
+                links: {
+                    today: `${base}/today?token=${token}`,
+                    tomorrow: `${base}/tomorrow?token=${token}`,
+                    next: `${base}/next?token=${token}`
+                }
+            }), { status: 200, headers: { "Content-Type": "application/json" } });
+        }
 
         return new Response(JSON.stringify({ success: false, error: "Invalid action" }), { status: 400, headers: { "Content-Type": "application/json" } });
 
