@@ -100,6 +100,21 @@
         .lesson-fields input {
             flex: 1;
         }
+                .btn-small {
+            background: none;
+            border: 2px solid var(--primary-highlight-color);
+            color: var(--primary-highlight-color);
+            padding: 8px 14px;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        .btn-small:hover {
+            background: var(--primary-highlight-color);
+            color: var(--main-bg-color);
+        }
+
     </style>
 </head>
 <body>
@@ -122,6 +137,36 @@
         <div class="input-row">
             <input type="color" id="bgPicker" oninput="updateBgPreview(this.value)">
             <input type="text" id="bgHex" placeholder="000000" maxlength="7" oninput="updateBgFromHex(this.value)" style="width: 100px; text-align: center;">
+        </div>
+    </div>
+
+    <hr style="border: 1px solid var(--primary-highlight-color); margin: 30px 0;">
+    <!-- SIRI & APPLE WATCH SHORTCUTS -->
+    <h3>Siri & Apple Watch Shortcuts</h3>
+    <p style="font-size: 13px; opacity: 0.8;">Generate 3 personal links for Apple Shortcuts to read your lessons aloud on iPhone or Apple Watch.</p>
+    <button type="button" class="btn-small" id="generate-siri-btn" onclick="loadSiriLinks()">Get Siri Links</button>
+
+    <div id="siri-links-container" style="display: none; margin-top: 15px;">
+        <div class="lesson-input-group">
+            <label>Today's Lessons</label>
+            <div class="lesson-fields">
+                <input type="text" id="siri-link-today" readonly>
+                <button type="button" class="btn-small" style="flex: 0 0 auto;" onclick="copySiriLink('siri-link-today', this)">Copy</button>
+            </div>
+        </div>
+        <div class="lesson-input-group">
+            <label>Tomorrow's Lessons</label>
+            <div class="lesson-fields">
+                <input type="text" id="siri-link-tomorrow" readonly>
+                <button type="button" class="btn-small" style="flex: 0 0 auto;" onclick="copySiriLink('siri-link-tomorrow', this)">Copy</button>
+            </div>
+        </div>
+        <div class="lesson-input-group">
+            <label>Next Lesson</label>
+            <div class="lesson-fields">
+                <input type="text" id="siri-link-next" readonly>
+                <button type="button" class="btn-small" style="flex: 0 0 auto;" onclick="copySiriLink('siri-link-next', this)">Copy</button>
+            </div>
         </div>
     </div>
 
@@ -305,6 +350,50 @@
             window.location.href = "index.html";
         }
     }
+        async function loadSiriLinks() {
+        if (!currentUser) {
+            alert("You must be logged in to generate Siri links.");
+            return;
+        }
+
+        const btn = document.getElementById('generate-siri-btn');
+        btn.innerText = "Generating...";
+
+        try {
+            const res = await fetch(`/api/auth?t=${Date.now()}`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    action: 'get_siri_links',
+                    username: currentUser
+                })
+            });
+            const data = await res.json();
+
+            if (data.success) {
+                document.getElementById('siri-link-today').value = data.links.today;
+                document.getElementById('siri-link-tomorrow').value = data.links.tomorrow;
+                document.getElementById('siri-link-next').value = data.links.next;
+                document.getElementById('siri-links-container').style.display = 'block';
+                btn.innerText = "Show Siri Links";
+            } else {
+                alert(data.error || "Could not generate Siri links.");
+                btn.innerText = "Get Siri Links";
+            }
+        } catch (e) {
+            alert("Network error generating Siri links.");
+            btn.innerText = "Get Siri Links";
+        }
+    }
+
+    function copySiriLink(inputId, btn) {
+        const input = document.getElementById(inputId);
+        navigator.clipboard.writeText(input.value);
+        const oldText = btn.innerText;
+        btn.innerText = "Copied!";
+        setTimeout(() => { btn.innerText = oldText; }, 1500);
+    }
+
 </script>
 <h3 style="text-align: center; margin-top: 40px;">If you wish to change your username, password, or delete your account,<br> Email <a href="mailto:tbrown.28hdb@clvweb.co.uk" target="_blank" style="color: var(--primary-highlight-color);">Tbrown.28hdb@clvweb.co.uk</a> with your request.</h3>
 
