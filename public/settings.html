@@ -1,42 +1,462 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⚙</text></svg>">
-  <title>Settings - Autoclassroom</title>
-  <style>
-    :root{--accent:#fff;--bg:#000}body{font-family:Arial,sans-serif;padding:25px;background:var(--bg);color:var(--accent);text-align:center}.card{background:var(--bg);padding:25px;border-radius:20px;max-width:760px;margin:auto;border:3px solid var(--accent);box-sizing:border-box}h2,h3,h4{color:var(--accent)}.row{display:flex;align-items:center;justify-content:center;gap:12px;margin:12px}.row h3{margin:0}.switch{width:60px;height:34px}.input-row,.lesson-fields{display:flex;align-items:center;justify-content:center;gap:10px;margin:10px 0}input[type=color]{width:75px;height:40px}input[type=text]{min-width:0;background:var(--bg);border:2px solid var(--accent);color:var(--accent);padding:8px;border-radius:8px;box-sizing:border-box}.lesson-fields input{flex:1}.group{background:#ffffff08;border:1px dashed var(--accent);padding:10px;margin:10px 0;border-radius:10px;text-align:left}.btn{background:none;border:2px solid var(--accent);color:var(--accent);padding:10px 17px;font-weight:bold;border-radius:9px;cursor:pointer;margin:8px}.btn:hover{background:var(--accent);color:var(--bg)}.danger{border-color:#f44;color:#f44}#message{min-height:1.2em}
-  </style>
+    <meta charset="UTF-8">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⚙</text></svg>">
+    <title>Settings - Autoclassroom</title>
+    <style>
+        :root {
+            --primary-highlight-color: #ffffff;
+            --main-bg-color: #000000;
+        }
+        body { 
+            font-family: Arial, sans-serif; 
+            padding: 50px; 
+            background: var(--main-bg-color);
+            color: var(--primary-highlight-color); 
+            text-align: center; 
+        }
+        .settings-card { 
+            background: var(--main-bg-color); 
+            padding: 30px; 
+            border-radius: 20px; 
+            max-width: 700px; 
+            margin: auto; 
+            border: 3px solid var(--primary-highlight-color); 
+            box-sizing: border-box;
+        }
+        h2, h3, h4 { color: var(--primary-highlight-color); }
+        label { font-size: 16px; display: block; margin-bottom: 5px; }
+        input[type="color"] { 
+            width: 80px; 
+            height: 40px; 
+            border: none; 
+            cursor: pointer;
+            vertical-align: middle;
+            margin-top: 10px;
+            background: none; 
+            transform: translateY(-5px);
+        }
+        .btn {
+            background: none;
+            border: 3px solid var(--primary-highlight-color);
+            color: var(--primary-highlight-color);
+            padding: 12px 25px;
+            font-weight: bold;
+            border-radius: 10px;
+            cursor: pointer;
+            margin-top: 30px;
+            font-size: 18px;
+            display: inline-block;
+        }
+        .btn:hover {
+            background: var(--primary-highlight-color);
+            color: var(--main-bg-color);
+        }
+        .btn-logout {
+            border-color: #ff4444;
+            color: #ff4444;
+            margin-left: 15px;
+        }
+        .btn-logout:hover {
+            background: #ff4444;
+            color: var(--main-bg-color);
+        }
+        input[type="text"] {
+            background: var(--main-bg-color);
+            border: 2px solid var(--primary-highlight-color);
+            color: var(--primary-highlight-color);
+            padding: 8px;
+            border-radius: 8px;
+            font-size: 14px;
+            box-sizing: border-box;
+            outline: none;
+        }
+        .input-row {
+            display: flex;
+            align-items: center;      
+            justify-content: center;
+            gap: 15px;
+            margin-top: 10px;
+            margin-bottom: 10px;
+        }
+        .lesson-input-group {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px dashed var(--primary-highlight-color);
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 10px;
+            text-align: left;
+        }
+        .lesson-input-group label {
+            font-size: 14px;
+            font-weight: bold;
+            margin-bottom: 3px;
+        }
+        .lesson-fields {
+            display: flex;
+            gap: 10px;
+        }
+        .lesson-fields input {
+            flex: 1;
+        }
+                .btn-small {
+            background: none;
+            border: 2px solid var(--primary-highlight-color);
+            color: var(--primary-highlight-color);
+            padding: 8px 14px;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        .btn-small:hover {
+            background: var(--primary-highlight-color);
+            color: var(--main-bg-color);
+        }
+            .switch {
+      position: relative;
+      display: inline-block;
+      width: 60px;
+      height: 34px;
+    }
+
+    .switch input { 
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-color: #ccc;
+      -webkit-transition: .4s;
+      transition: .4s;
+    }
+
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 26px;
+      width: 26px;
+      left: 4px;
+      bottom: 4px;
+      background-color: var(--main-bg-color);
+      -webkit-transition: .4s;
+      transition: .4s;
+    }
+
+    input:checked + .slider {
+      background-color: var(--primary-highlight-color);
+    }
+
+    input:focus + .slider {
+      box-shadow: 0 0 1px #2196F3;
+    }
+
+    input:checked + .slider:before {
+      -webkit-transform: translateX(26px);
+      -ms-transform: translateX(26px);
+      transform: translateX(26px);
+    }
+
+    .slider.round {
+      border-radius: 34px;
+    }
+
+    .slider.round:before {
+      border-radius: 50%;
+    }
+.row {
+  display: flex;
+  align-items: center;      
+  justify-content: center; 
+  gap: 12px;
+}
+
+.row h3 {
+  margin: 0;               
+}
+
+    </style>
 </head>
-<body>
-  <main class="card">
-    <h2>Autoclassroom Settings</h2>
-    <label class="row"><input class="switch" type="checkbox" id="autolinks"><strong>Automatically open lesson links</strong></label>
-    <div class="group"><h3>Theme</h3>
-      <label>Accent color <span class="input-row"><input type="color" id="colorPicker"><input type="text" id="accentHex" maxlength="7" placeholder="#ffffff" aria-label="Accent color hex value"></span></label>
-      <label>Background color <span class="input-row"><input type="color" id="bgPicker"><input type="text" id="bgHex" maxlength="7" placeholder="#000000" aria-label="Background color hex value"></span></label>
+<body>    
+    <div class="row">
+        <label class="switch">
+          <input type="checkbox" id="actoggle" checked>
+          <span class="slider round"></span>
+        </label>
+        <h3>Disable/Enable Autoclassroom Links</h3>
     </div>
-    <hr><h3>Timetable Shortcuts</h3><button class="btn" type="button" id="generate-siri">Get Shortcut Links</button> <button class="btn danger" type="button" id="revoke-siri">Revoke old links</button>
-    <div id="siri-links" hidden></div>
-    <hr><h3>Timetable Editor (Week 1 &amp; Week 2)</h3><p>Configure lesson names and http(s) links for each school period.</p>
-    <div id="timetable"></div>
-    <button class="btn" type="button" id="save">Save Settings</button><button class="btn danger" type="button" id="logout">Log Out</button>
-    <p id="message" role="status" aria-live="polite"></p>
-  </main>
+
+<div class="settings-card">
+    <h2>Autoclassroom Settings</h2>
+    
+
+    <div style="margin-top: 20px;">
+        <label for="colorPicker">Accent Color:</label>
+        <div class="input-row">
+            <input type="color" id="colorPicker" oninput="updateLivePreview(this.value)">
+            <input type="text" id="accentHex" placeholder="ffffff" maxlength="7" oninput="updateAccentFromHex(this.value)" style="width: 100px; text-align: center;">
+        </div>
+    </div>
+
+    <div style="margin-top: 20px;">
+        <label for="bgPicker">Background Color:</label>
+        <div class="input-row">
+            <input type="color" id="bgPicker" oninput="updateBgPreview(this.value)">
+            <input type="text" id="bgHex" placeholder="000000" maxlength="7" oninput="updateBgFromHex(this.value)" style="width: 100px; text-align: center;">
+        </div>
+    </div>
+
+    <hr style="border: 1px solid var(--primary-highlight-color); margin: 30px 0;">
+    <h3>Timetable Shortcuts</h3>
+    <p style="font-size: 13px; opacity: 0.8;">Create 3 Links for Shortcuts on Mobile Devices</p>
+    <button type="button" class="btn-small" id="generate-siri-btn" onclick="loadSiriLinks()">Get Shortcut Links</button>
+
+    <div id="siri-links-container" style="display: none; margin-top: 15px;">
+        <div class="lesson-input-group">
+            <label>Today's Lessons</label>
+            <div class="lesson-fields">
+                <input type="text" id="siri-link-today" readonly>
+                <button type="button" class="btn-small" style="flex: 0 0 auto;" onclick="copySiriLink('siri-link-today', this)">Copy</button>
+            </div>
+        </div>
+        <div class="lesson-input-group">
+            <label>Tomorrow's Lessons</label>
+            <div class="lesson-fields">
+                <input type="text" id="siri-link-tomorrow" readonly>
+                <button type="button" class="btn-small" style="flex: 0 0 auto;" onclick="copySiriLink('siri-link-tomorrow', this)">Copy</button>
+            </div>
+        </div>
+        <div class="lesson-input-group">
+            <label>Next Lesson</label>
+            <div class="lesson-fields">
+                <input type="text" id="siri-link-next" readonly>
+                <button type="button" class="btn-small" style="flex: 0 0 auto;" onclick="copySiriLink('siri-link-next', this)">Copy</button>
+            </div>
+        </div>
+    </div>
+
+    <hr style="border: 1px solid var(--primary-highlight-color); margin: 30px 0;">
+
+    <h3>Timetable Editor (Week 1 & Week 2)</h3>
+    <p style="font-size: 13px; opacity: 0.8;">Configure names and links for every period of the week.</p>
+
+    <div id="timetable-editor-container">
+    </div>
+
+    <div>
+        <button class="btn" onclick="saveSettings()">Save & Return</button>
+        <button class="btn btn-logout" onclick="logoutUser()">Log Out</button>
+    </div>
+    <p id="status-msg" style="margin-top: 15px; font-weight: bold;"></p>
+</div>
+
 <script>
-  const weeks=['Week 1','Week 2'],days=['Monday','Tuesday','Wednesday','Thursday','Friday'];
-  const periods=day=>Array.from({length:day==='Wednesday'?4:5},(_,i)=>`Period ${i+1}`);
-  const $=id=>document.getElementById(id),root=document.documentElement;
-  function applyColor(picker,hex,property){picker.addEventListener('input',()=>{hex.value=picker.value;root.style.setProperty(property,picker.value);});hex.addEventListener('input',()=>{let value=hex.value.trim();if(!value.startsWith('#'))value='#'+value;if(/^#[\da-f]{6}$/i.test(value)){picker.value=value;root.style.setProperty(property,value);}});}
-  applyColor($('colorPicker'),$('accentHex'),'--accent');applyColor($('bgPicker'),$('bgHex'),'--bg');
-  async function api(action,extra={}){const res=await fetch('/api/auth',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,...extra})});const data=await res.json();if(res.status===401){location.replace('login.html');throw new Error('Please log in again.');}if(!res.ok||!data.success)throw new Error(data.error||'Request failed.');return data;}
-  function renderSchedule(schedule){const rootEl=$('timetable');rootEl.replaceChildren();for(const week of weeks){const weekHeading=document.createElement('h3');weekHeading.textContent=week;rootEl.append(weekHeading);for(const day of days){const dayHeading=document.createElement('h4');dayHeading.textContent=day;rootEl.append(dayHeading);for(const period of periods(day)){const lesson=schedule?.[week]?.[day]?.[period]||{};const group=document.createElement('section');group.className='group';const title=document.createElement('strong');title.textContent=period;group.append(title);for(const [field,placeholder,value] of [['name','Lesson name',typeof lesson==='string'?lesson:(lesson.name||'')],['link','Classroom URL (https://…)',typeof lesson==='object'?(lesson.link||''):'']]){const input=document.createElement('input');input.type='text';input.className=`lesson-${field}`;input.dataset.week=week;input.dataset.day=day;input.dataset.period=period;input.placeholder=placeholder;input.value=value;input.setAttribute('aria-label',`${week} ${day} ${period} ${field}`);group.append(input);}rootEl.append(group);}}}}
-  async function load(){try{const data=await api('get_user');if(data.theme_color){$('colorPicker').value=data.theme_color;$('accentHex').value=data.theme_color;root.style.setProperty('--accent',data.theme_color);}if(data.bg_color){$('bgPicker').value=data.bg_color;$('bgHex').value=data.bg_color;root.style.setProperty('--bg',data.bg_color);}$('autolinks').checked=data.autolinks_enabled!==false;let schedule={};try{schedule=JSON.parse(data.schedule||'{}');}catch{schedule={};}$('message').textContent='';renderSchedule(schedule);}catch(error){$('message').textContent=error.message;}}
-  $('save').addEventListener('click',async()=>{const schedule={'Week 1':{},'Week 2':{}};for(const week of weeks){for(const day of days){schedule[week][day]={};for(const period of periods(day)){const selector=`[data-week="${week}"][data-day="${day}"][data-period="${period}"]`;schedule[week][day][period]={name:document.querySelector(`.lesson-name${selector}`).value.trim(),link:document.querySelector(`.lesson-link${selector}`).value.trim()};}}} $('message').textContent='Saving…';try{await api('update_data',{schedule:JSON.stringify(schedule),theme_color:$('colorPicker').value,bg_color:$('bgPicker').value,autolinks_enabled:$('autolinks').checked});$('message').textContent='Saved successfully.';}catch(error){$('message').textContent=error.message;}});
-  $('logout').addEventListener('click',async()=>{try{await api('logout');}catch(error){console.error(error);}localStorage.removeItem('autoclassroom_user');localStorage.removeItem('themeColor');localStorage.removeItem('bgColor');location.replace('login.html');});
-  $('generate-siri').addEventListener('click',async()=>{try{const data=await api('get_siri_links');const box=$('siri-links');box.replaceChildren();for(const [label,url] of Object.entries(data.links)){const p=document.createElement('p');p.textContent=`${label}: ${url}`;box.append(p);}box.hidden=false;}catch(error){$('message').textContent=error.message;}});
-  $('revoke-siri').addEventListener('click',async()=>{if(!confirm('Revoke existing Siri shortcut links? They will stop working.'))return;try{await api('revoke_siri_links');$('siri-links').replaceChildren();$('siri-links').hidden=true;$('message').textContent='Old links revoked. Generate new links when needed.';}catch(error){$('message').textContent=error.message;}});
-  load();
+    const picker = document.getElementById('colorPicker');
+    const hexInput = document.getElementById('accentHex');
+    const bgPicker = document.getElementById('bgPicker');
+    const bgHexInput = document.getElementById('bgHex');
+    const container = document.getElementById('timetable-editor-container');
+    const acToggle = document.getElementById('actoggle');
+    const weeks = ["Week 1", "Week 2"];
+    const days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
+    const defaultPeriods = ["Period 1", "Period 2", "Period 3", "Period 4", "Period 5"];
+    const wednesdayPeriods = ["Period 1", "Period 2", "Period 3", "Period 4"];
+    let loadedSchedule = { "Week 1": {}, "Week 2": {} };
+
+    async function apiRequest(action, extra = {}) {
+        const res = await fetch(`/api/auth?t=${Date.now()}`, {
+            method: 'POST', credentials: 'same-origin',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action, ...extra })
+        });
+        const data = await res.json();
+        if (res.status === 401) { window.location.replace('login.html'); throw new Error('Please log in again.'); }
+        if (!res.ok || !data.success) throw new Error(data.error || 'Request failed.');
+        return data;
+    }
+
+    window.addEventListener('DOMContentLoaded', async () => {
+        try {
+            const data = await apiRequest('get_user');
+            if (data.theme_color) {
+                picker.value = data.theme_color;
+                hexInput.value = data.theme_color;
+                document.documentElement.style.setProperty('--primary-highlight-color', data.theme_color);
+            }
+            if (data.bg_color) {
+                bgPicker.value = data.bg_color;
+                bgHexInput.value = data.bg_color;
+                document.documentElement.style.setProperty('--main-bg-color', data.bg_color);
+            }
+            if (data.schedule) {
+                try { loadedSchedule = JSON.parse(data.schedule); } catch (e) { console.error('Stored schedule is invalid JSON.'); }
+            }
+            acToggle.checked = data.autolinks_enabled !== false;
+            renderTimetable();
+        } catch (e) {
+            document.getElementById('status-msg').innerText = e.message;
+        }
+    });
+
+    function renderTimetable() {
+        weeks.forEach(week => {
+            const weekDiv = document.createElement('div');
+            const weekHeading = document.createElement('h3');
+            weekHeading.style.cssText = 'margin-top: 25px; border-bottom: 2px solid var(--primary-highlight-color); padding-bottom: 5px;';
+            weekHeading.textContent = week;
+            weekDiv.appendChild(weekHeading);
+            days.forEach(day => {
+                const dayDiv = document.createElement('div');
+                dayDiv.style.margin = '15px 0';
+                const dayHeading = document.createElement('h4');
+                dayHeading.style.cssText = 'text-align: left; margin-bottom: 5px;';
+                dayHeading.textContent = day;
+                dayDiv.appendChild(dayHeading);
+                const activePeriods = day === 'Wednesday' ? wednesdayPeriods : defaultPeriods;
+                activePeriods.forEach(period => {
+                    const lessonData = loadedSchedule[week]?.[day]?.[period] || { name: '', link: '' };
+                    const lessonName = typeof lessonData === 'object' ? (lessonData.name || '') : lessonData;
+                    const lessonLink = typeof lessonData === 'object' ? (lessonData.link || '') : '';
+                    const row = document.createElement('div');
+                    row.className = 'lesson-input-group';
+                    const label = document.createElement('label');
+                    label.textContent = period;
+                    row.appendChild(label);
+                    const fields = document.createElement('div');
+                    fields.className = 'lesson-fields';
+                    const nameInput = document.createElement('input');
+                    nameInput.type = 'text'; nameInput.className = 'lesson-name';
+                    nameInput.dataset.week = week; nameInput.dataset.day = day; nameInput.dataset.period = period;
+                    nameInput.placeholder = 'Lesson Name (e.g. Physics)'; nameInput.value = lessonName;
+                    const linkInput = document.createElement('input');
+                    linkInput.type = 'text'; linkInput.className = 'lesson-link';
+                    linkInput.dataset.week = week; linkInput.dataset.day = day; linkInput.dataset.period = period;
+                    linkInput.placeholder = 'Classroom URL (https://...)'; linkInput.value = lessonLink;
+                    fields.append(nameInput, linkInput); row.appendChild(fields); dayDiv.appendChild(row);
+                });
+                weekDiv.appendChild(dayDiv);
+            });
+            container.appendChild(weekDiv);
+        });
+    }
+
+    function updateLivePreview(color) {
+        document.documentElement.style.setProperty('--primary-highlight-color', color);
+        hexInput.value = color;
+    }
+    function updateAccentFromHex(color) {
+        if (!color.startsWith('#')) color = '#' + color;
+        if (/^#[\da-f]{6}$/i.test(color)) {
+            document.documentElement.style.setProperty('--primary-highlight-color', color);
+            picker.value = color;
+        }
+    }
+    function updateBgPreview(color) {
+        document.documentElement.style.setProperty('--main-bg-color', color);
+        bgHexInput.value = color;
+    }
+    function updateBgFromHex(color) {
+        if (!color.startsWith('#')) color = '#' + color;
+        if (/^#[\da-f]{6}$/i.test(color)) {
+            document.documentElement.style.setProperty('--main-bg-color', color);
+            bgPicker.value = color;
+        }
+    }
+
+    acToggle.addEventListener('change', async () => {
+        try {
+            await apiRequest('update_data', { autolinks_enabled: acToggle.checked });
+            document.getElementById('status-msg').innerText = 'Auto-open setting saved.';
+        } catch (e) {
+            acToggle.checked = !acToggle.checked;
+            document.getElementById('status-msg').innerText = e.message;
+        }
+    });
+
+    function logoutUser() {
+        apiRequest('logout').catch(e => console.error(e)).finally(() => {
+            localStorage.removeItem('autoclassroom_user');
+            localStorage.removeItem('themeColor');
+            localStorage.removeItem('bgColor');
+            window.location.href = 'login.html';
+        });
+    }
+
+    async function saveSettings() {
+        const statusMsg = document.getElementById('status-msg');
+        const newSchedule = { "Week 1": {}, "Week 2": {} };
+        weeks.forEach(week => {
+            newSchedule[week] = {};
+            days.forEach(day => {
+                newSchedule[week][day] = {};
+                const activePeriods = day === 'Wednesday' ? wednesdayPeriods : defaultPeriods;
+                activePeriods.forEach(period => {
+                    const selector = `[data-week="${week}"][data-day="${day}"][data-period="${period}"]`;
+                    const nameInput = document.querySelector(`.lesson-name${selector}`);
+                    const linkInput = document.querySelector(`.lesson-link${selector}`);
+                    newSchedule[week][day][period] = {
+                        name: nameInput ? nameInput.value.trim() : '',
+                        link: linkInput ? linkInput.value.trim() : ''
+                    };
+                });
+            });
+        });
+        statusMsg.style.color = 'var(--primary-highlight-color)';
+        statusMsg.innerText = 'Saving settings to database...';
+        try {
+            await apiRequest('update_data', {
+                theme_color: picker.value,
+                bg_color: bgPicker.value,
+                schedule: JSON.stringify(newSchedule),
+                autolinks_enabled: acToggle.checked
+            });
+            localStorage.setItem('themeColor', picker.value);
+            localStorage.setItem('bgColor', bgPicker.value);
+            statusMsg.innerText = 'Saved successfully! Redirecting...';
+            setTimeout(() => { window.location.href = 'index.html'; }, 800);
+        } catch (e) {
+            statusMsg.innerText = e.message || 'Error saving settings.';
+        }
+    }
+
+    async function loadSiriLinks() {
+        const btn = document.getElementById('generate-siri-btn');
+        btn.innerText = 'Generating...';
+        try {
+            const data = await apiRequest('get_siri_links');
+            document.getElementById('siri-link-today').value = data.links.today;
+            document.getElementById('siri-link-tomorrow').value = data.links.tomorrow;
+            document.getElementById('siri-link-next').value = data.links.next;
+            document.getElementById('siri-links-container').style.display = 'block';
+            btn.innerText = 'Show Siri Links';
+        } catch (e) {
+            alert(e.message || 'Could not generate Siri links.');
+            btn.innerText = 'Get Shortcut Links';
+        }
+    }
+
+    async function copySiriLink(inputId, btn) {
+        const input = document.getElementById(inputId);
+        try {
+            await navigator.clipboard.writeText(input.value);
+            const oldText = btn.innerText;
+            btn.innerText = 'Copied!';
+            setTimeout(() => { btn.innerText = oldText; }, 1500);
+        } catch (e) {
+            input.select();
+            document.execCommand('copy');
+        }
+    }
 </script>
+<h3 style="text-align: center; margin-top: 40px;">If you wish to change your username, password, or delete your account,<br> Email <a href="mailto:tbrown.28hdb@clvweb.co.uk" target="_blank" style="color: var(--primary-highlight-color);">tbrown.28hdb@clvweb.co.uk</a></h3>
+
 </body>
 </html>
