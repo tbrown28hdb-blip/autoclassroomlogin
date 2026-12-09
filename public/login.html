@@ -1,139 +1,50 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🔑</text></svg>">
-    <title>Login - Autoclassroom</title>
-    <style>
-        :root {
-            --primary-highlight-color: #ffffff;
-            --main-bg-color: #000000;
-        }
-        body { 
-            font-family: Arial, sans-serif; 
-            padding: 50px; 
-            background: var(--main-bg-color);
-            color: var(--primary-highlight-color); 
-            text-align: center; 
-        }
-        .login-card { 
-            background: var(--main-bg-color); 
-            padding: 30px; 
-            border-radius: 20px; 
-            max-width: 400px; 
-            margin: auto; 
-            border: 3px solid var(--primary-highlight-color); 
-        }
-        h2 { color: var(--primary-highlight-color); margin-bottom: 20px; }
-        label { font-size: 16px; display: block; margin-bottom: 5px; text-align: left; margin-left: 35px; }
-        input[type="text"], input[type="password"] {
-            background: var(--main-bg-color);
-            border: 2px solid var(--primary-highlight-color);
-            color: var(--primary-highlight-color);
-            padding: 10px;
-            border-radius: 8px;
-            width: 80%;
-            font-size: 16px;
-            margin-bottom: 15px;
-            box-sizing: border-box;
-            outline: none;
-            text-align: center;
-        }
-        .btn {
-            background: none;
-            border: 3px solid var(--primary-highlight-color);
-            color: var(--primary-highlight-color);
-            padding: 10px 20px;
-            font-weight: bold;
-            border-radius: 10px;
-            cursor: pointer;
-            margin-top: 10px;
-            font-size: 16px;
-            width: 85%;
-        }
-        .btn:hover {
-            background: var(--primary-highlight-color);
-            color: var(--main-bg-color);
-        }
-        #message {
-            margin-top: 15px;
-            font-weight: bold;
-            font-size: 14px;
-        }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🔑</text></svg>">
+  <title>Login - Autoclassroom</title>
+  <style>
+    :root{--accent:#fff;--bg:#000}body{font-family:Arial,sans-serif;padding:50px;background:var(--bg);color:var(--accent);text-align:center}.card{background:var(--bg);padding:30px;border-radius:20px;max-width:400px;margin:auto;border:3px solid var(--accent)}h2{margin-bottom:20px}label{font-size:16px;display:block;margin:10px auto 5px;text-align:left;max-width:330px}input{background:var(--bg);border:2px solid var(--accent);color:var(--accent);padding:10px;border-radius:8px;width:85%;font-size:16px;margin-bottom:10px;box-sizing:border-box;text-align:center}.btn{background:none;border:3px solid var(--accent);color:var(--accent);padding:10px 20px;font-weight:bold;border-radius:10px;cursor:pointer;margin-top:10px;font-size:16px;width:85%}.btn:hover{background:var(--accent);color:var(--bg)}#message{margin-top:15px;font-weight:bold;min-height:1em}
+  </style>
 </head>
 <body>
-
-<div class="login-card">
+  <main class="card">
     <h2>Autoclassroom Portal</h2>
-    
-    <label for="username">Username:</label>
-    <input type="text" id="username" placeholder="Enter username">
-
-    <label for="password">Password:</label>
-    <input type="password" id="password" placeholder="Enter password">
-
-    <button class="btn" onclick="handleAuth('login')">Log In</button>
-    <button class="btn" onclick="handleAuth('register')" style="border-style: dashed; margin-top: 10px;">Create Account</button>
-
-    <p id="message"></p>
-</div>
-
+    <form id="auth-form">
+      <label for="username">Username:</label>
+      <input type="text" id="username" autocomplete="username" maxlength="30" required>
+      <label for="password">Password:</label>
+      <input type="password" id="password" autocomplete="current-password" maxlength="128" required>
+      <button class="btn" type="submit">Log In</button>
+      <button class="btn" id="register-button" type="button" style="border-style:dashed">Create Account</button>
+    </form>
+    <p id="message" role="status" aria-live="polite"></p>
+  </main>
 <script>
-    const savedColor = localStorage.getItem('themeColor');
-    if (savedColor) {
-        document.documentElement.style.setProperty('--primary-highlight-color', savedColor);
-    }
-    const savedBgColor = localStorage.getItem('bgColor');
-    if (savedBgColor) {
-        document.documentElement.style.setProperty('--main-bg-color', savedBgColor);
-    }
-
-    async function handleAuth(actionType) {
-        const username = document.getElementById('username').value.trim();
-        const password = document.getElementById('password').value;
-        const msgElem = document.getElementById('message');
-
-        if (!username || !password) {
-            msgElem.style.color = "orange";
-            msgElem.innerText = "Please fill in all fields.";
-            return;
-        }
-
-        msgElem.style.color = "var(--primary-highlight-color)";
-        msgElem.innerText = actionType === 'login' ? "Logging in..." : "Creating account...";
-
-        try {
-            const response = await fetch(`/api/auth?t=${Date.now()}`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ action: actionType, username, password })
-            });
-
-            const data = await response.json();
-
-            if (data.success) {
-                if (actionType === 'login') {
-                    localStorage.setItem('autoclassroom_user', username);
-                    msgElem.style.color = "#00ff00";
-                    msgElem.innerText = "Success! Redirecting...";
-                    setTimeout(() => {
-                        window.location.href = "index.html";
-                    }, 800);
-                } else {
-                    msgElem.style.color = "#00ff00";
-                    msgElem.innerText = "Account created! You can now log in.";
-                }
-            } else {
-                msgElem.style.color = "red";
-                msgElem.innerText = data.error || "Authentication failed.";
-            }
-        } catch (err) {
-            msgElem.style.color = "red";
-            msgElem.innerText = "Connection error to server.";
-        }
-    }
+  const form = document.getElementById('auth-form');
+  const message = document.getElementById('message');
+  async function handleAuth(action) {
+    const username = document.getElementById('username').value.trim();
+    const password = document.getElementById('password').value;
+    if (!username || !password) { message.textContent = 'Please fill in all fields.'; return; }
+    message.textContent = action === 'login' ? 'Logging in…' : 'Creating account…';
+    try {
+      const response = await fetch('/api/auth', { method:'POST', credentials:'same-origin', headers:{'Content-Type':'application/json'}, body:JSON.stringify({action, username, password}) });
+      const data = await response.json();
+      if (!response.ok || !data.success) { message.textContent = data.error || 'Authentication failed.'; return; }
+      if (action === 'login') {
+        localStorage.removeItem('autoclassroom_user');
+        message.textContent = 'Success! Redirecting…';
+        setTimeout(() => { window.location.href = 'index.html'; }, 300);
+      } else {
+        message.textContent = 'Account created. You can now log in.';
+      }
+    } catch { message.textContent = 'Connection error. Please try again.'; }
+  }
+  form.addEventListener('submit', event => { event.preventDefault(); handleAuth('login'); });
+  document.getElementById('register-button').addEventListener('click', () => handleAuth('register'));
 </script>
-
 </body>
 </html>
