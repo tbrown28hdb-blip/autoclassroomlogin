@@ -184,20 +184,19 @@
 
 
 <div class="settings-card">
-    <h2>Dashboard Settings</h2>
+    <h2>Autoclassroom Settings</h2>
     
-    <!-- ROW 1: Accent Color -->
+
     <div style="margin-top: 20px;">
-        <label for="colorPicker">Accent Color Variable:</label>
+        <label for="colorPicker">Accent Color:</label>
         <div class="input-row">
             <input type="color" id="colorPicker" oninput="updateLivePreview(this.value)">
             <input type="text" id="accentHex" placeholder="ffffff" maxlength="7" oninput="updateAccentFromHex(this.value)" style="width: 100px; text-align: center;">
         </div>
     </div>
 
-    <!-- ROW 2: Background Color -->
     <div style="margin-top: 20px;">
-        <label for="bgPicker">Background Color Variable:</label>
+        <label for="bgPicker">Background Color:</label>
         <div class="input-row">
             <input type="color" id="bgPicker" oninput="updateBgPreview(this.value)">
             <input type="text" id="bgHex" placeholder="000000" maxlength="7" oninput="updateBgFromHex(this.value)" style="width: 100px; text-align: center;">
@@ -205,7 +204,6 @@
     </div>
 
     <hr style="border: 1px solid var(--primary-highlight-color); margin: 30px 0;">
-    <!-- SIRI & APPLE WATCH SHORTCUTS -->
     <h3>Timetable Shortcuts</h3>
     <p style="font-size: 13px; opacity: 0.8;">Create 3 Links for Shortcuts on Mobile Devices</p>
     <button type="button" class="btn-small" id="generate-siri-btn" onclick="loadSiriLinks()">Get Shortcut Links</button>
@@ -240,7 +238,6 @@
     <p style="font-size: 13px; opacity: 0.8;">Configure names and links for every period of the week.</p>
 
     <div id="timetable-editor-container">
-        <!-- Dynamically generated via JavaScript -->
     </div>
 
     <div>
