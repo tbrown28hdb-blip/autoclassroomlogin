@@ -38,7 +38,7 @@ function validSchedule(value) {
   if (typeof value !== "string" || value.length > 100_000) return false;
   let parsed;
   try { parsed = JSON.parse(value); } catch { return false; }
-  if (!parsed || typeof parsed !== "object' || Array.isArray(parsed)) return false;
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return false;
   for (const week of ["Week 1", "Week 2"]) {
     const days = parsed[week];
     if (!days || typeof days !== "object" || Array.isArray(days)) return false;
