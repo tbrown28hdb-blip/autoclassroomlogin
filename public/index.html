@@ -253,9 +253,18 @@ function checkSchedule() {
         if (lastOpenedKey !== currentSlotKey) {
             lastOpenedKey = currentSlotKey;
             
+            const toggleEl = document.getElementById('actoggle');
+            const isAutoLinksEnabled = toggleEl 
+                ? toggleEl.checked 
+                : localStorage.getItem('autoclassroom_auto_links') !== 'false';
+
             if (targetLink && targetLink.startsWith("http")) {
-                document.getElementById('status').innerText = `Current block: ${lessonName}. Launching tab...`;
-                window.open(targetLink, "school_classroom_tab");
+                if (isAutoLinksEnabled) {
+                    document.getElementById('status').innerText = `Current block: ${lessonName}. Launching tab...`;
+                    window.open(targetLink, "school_classroom_tab");
+                } else {
+                    document.getElementById('status').innerText = `Current block: ${lessonName} (Auto-open disabled).`;
+                }
             } else {
                 document.getElementById('status').innerText = `In ${currentLesson.name} (${lessonName}), but no link is set.`;
             }
