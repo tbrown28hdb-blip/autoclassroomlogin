@@ -466,6 +466,19 @@
         btn.innerText = "Copied!";
         setTimeout(() => { btn.innerText = oldText; }, 1500);
     }
+      const acToggle = document.getElementById('actoggle');
+
+
+  const savedAutoLinks = localStorage.getItem('autoclassroom_auto_links');
+  if (savedAutoLinks !== null) {
+    acToggle.checked = (savedAutoLinks === 'true');
+  }
+
+
+  acToggle.addEventListener('change', () => {
+    localStorage.setItem('autoclassroom_auto_links', acToggle.checked);
+  });
+
 
 </script>
 <h3 style="text-align: center; margin-top: 40px;">If you wish to change your username, password, or delete your account,<br> Email <a href="mailto:tbrown.28hdb@clvweb.co.uk" target="_blank" style="color: var(--primary-highlight-color);">Tbrown.28hdb@clvweb.co.uk</a> with your request.</h3>
