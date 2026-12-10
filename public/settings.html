@@ -1,70 +1,567 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⚙</text></svg>">
-  <title>Settings - Autoclassroom</title>
-  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
-  <style>
-    :root{--accent:#fff;--bg:#000}body{font-family:Arial,sans-serif;padding:25px;background:var(--bg);color:var(--accent);text-align:center}.card{background:var(--bg);padding:25px;border-radius:20px;max-width:700px;margin:auto;border:3px solid var(--accent);box-sizing:border-box}.row{display:flex;align-items:center;justify-content:center;gap:12px}.row h3{margin:0}.group{margin-top:20px}.input-row{display:flex;justify-content:center;gap:10px}.input-row input,.lesson-fields input{background:var(--bg);border:2px solid var(--accent);color:var(--accent);padding:8px;border-radius:8px;font-size:14px;box-sizing:border-box}.lesson-input,.lesson-fields{display:flex;gap:10px}.lesson-input{align-items:center;border:1px dashed var(--accent);padding:8px;margin:8px 0;border-radius:8px}.lesson-input label{min-width:95px;text-align:left}.lesson-fields input{flex:1}.btn{background:none;border:3px solid var(--accent);color:var(--accent);padding:12px 25px;font-weight:bold;border-radius:10px;cursor:pointer;margin-top:20px;font-size:18px}.btn:hover{background:var(--accent);color:var(--bg)}.danger{border-color:#ff4444;color:#ff4444}.danger:hover{background:#ff4444;color:var(--bg)}.switch{width:44px;height:24px}.import-box{border:1px dashed var(--accent);border-radius:12px;padding:15px;margin:15px 0}.import-box select,.import-box input[type=file]{background:var(--bg);border:2px solid var(--accent);color:var(--accent);padding:8px;border-radius:8px;margin:5px}.preview{border:1px solid var(--accent);border-radius:10px;margin-top:12px;padding:10px;text-align:left}.preview-row{display:grid;grid-template-columns:95px 1fr;gap:8px;margin:6px 0}.preview-row input{width:100%;background:var(--bg);border:1px solid var(--accent);color:var(--accent);border-radius:6px;padding:7px}.warning{color:#ffb347}hr{border:1px solid var(--accent);margin:30px 0}#siri-links input{max-width:100%}
-  </style>
+    <meta charset="UTF-8">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⚙</text></svg>">
+    <title>Settings - Autoclassroom</title>
+    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+    <style>
+        :root {
+            --primary-highlight-color: #ffffff;
+            --main-bg-color: #000000;
+        }
+        body { 
+            font-family: Arial, sans-serif; 
+            padding: 50px; 
+            background: var(--main-bg-color);
+            color: var(--primary-highlight-color); 
+            text-align: center; 
+        }
+        .settings-card { 
+            background: var(--main-bg-color); 
+            padding: 30px; 
+            border-radius: 20px; 
+            max-width: 700px; 
+            margin: auto; 
+            border: 3px solid var(--primary-highlight-color); 
+            box-sizing: border-box;
+        }
+        h2, h3, h4 { color: var(--primary-highlight-color); }
+        label { font-size: 16px; display: block; margin-bottom: 5px; }
+        input[type="color"] { 
+            width: 80px; 
+            height: 40px; 
+            border: none; 
+            cursor: pointer;
+            vertical-align: middle;
+            margin-top: 10px;
+            background: none; 
+            transform: translateY(-5px);
+        }
+        .btn {
+            background: none;
+            border: 3px solid var(--primary-highlight-color);
+            color: var(--primary-highlight-color);
+            padding: 12px 25px;
+            font-weight: bold;
+            border-radius: 10px;
+            cursor: pointer;
+            margin-top: 30px;
+            font-size: 18px;
+            display: inline-block;
+        }
+        .btn:hover {
+            background: var(--primary-highlight-color);
+            color: var(--main-bg-color);
+        }
+        .btn-logout {
+            border-color: #ff4444;
+            color: #ff4444;
+            margin-left: 15px;
+        }
+        .btn-logout:hover {
+            background: #ff4444;
+            color: var(--main-bg-color);
+        }
+        input[type="text"] {
+            background: var(--main-bg-color);
+            border: 2px solid var(--primary-highlight-color);
+            color: var(--primary-highlight-color);
+            padding: 8px;
+            border-radius: 8px;
+            font-size: 14px;
+            box-sizing: border-box;
+            outline: none;
+        }
+        .input-row {
+            display: flex;
+            align-items: center;      
+            justify-content: center;
+            gap: 15px;
+            margin-top: 10px;
+            margin-bottom: 10px;
+        }
+        .lesson-input-group {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px dashed var(--primary-highlight-color);
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 10px;
+            text-align: left;
+        }
+        .lesson-input-group label {
+            font-size: 14px;
+            font-weight: bold;
+            margin-bottom: 3px;
+        }
+        .lesson-fields {
+            display: flex;
+            gap: 10px;
+        }
+        .lesson-fields input {
+            flex: 1;
+        }
+                .btn-small {
+            background: none;
+            border: 2px solid var(--primary-highlight-color);
+            color: var(--primary-highlight-color);
+            padding: 8px 14px;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        .btn-small:hover {
+            background: var(--primary-highlight-color);
+            color: var(--main-bg-color);
+        }
+            .switch {
+      position: relative;
+      display: inline-block;
+      width: 60px;
+      height: 34px;
+    }
+
+    .switch input { 
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-color: #ccc;
+      -webkit-transition: .4s;
+      transition: .4s;
+    }
+
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 26px;
+      width: 26px;
+      left: 4px;
+      bottom: 4px;
+      background-color: var(--main-bg-color);
+      -webkit-transition: .4s;
+      transition: .4s;
+    }
+
+    input:checked + .slider {
+      background-color: var(--primary-highlight-color);
+    }
+
+    input:focus + .slider {
+      box-shadow: 0 0 1px #2196F3;
+    }
+
+    input:checked + .slider:before {
+      -webkit-transform: translateX(26px);
+      -ms-transform: translateX(26px);
+      transform: translateX(26px);
+    }
+
+    .slider.round {
+      border-radius: 34px;
+    }
+
+    .slider.round:before {
+      border-radius: 50%;
+    }
+.row {
+  display: flex;
+  align-items: center;      
+  justify-content: center; 
+  gap: 12px;
+}
+
+.row h3 {
+  margin: 0;               
+}
+
+    </style>
 </head>
-<body>
-  <main class="card">
+<body>    
+    <div class="row">
+        <label class="switch">
+          <input type="checkbox" id="actoggle" checked>
+          <span class="slider round"></span>
+        </label>
+        <h3>Disable/Enable Autoclassroom Links</h3>
+    </div>
+
+<div class="settings-card">
     <h2>Autoclassroom Settings</h2>
-    <label class="row"><input class="switch" type="checkbox" id="autolinks"><strong>Automatically open lesson links</strong></label>
-    <div class="group"><h3>Theme</h3>
-      <label>Accent color <span class="input-row"><input type="color" id="colorPicker"><input type="text" id="accentHex" maxlength="7" placeholder="#ffffff"></span></label>
-      <label>Background color <span class="input-row"><input type="color" id="bgPicker"><input type="text" id="bgHex" maxlength="7" placeholder="#000000"></span></label>
+    
+
+    <div style="margin-top: 20px;">
+        <label for="colorPicker">Accent Color:</label>
+        <div class="input-row">
+            <input type="color" id="colorPicker" oninput="updateLivePreview(this.value)">
+            <input type="text" id="accentHex" placeholder="ffffff" maxlength="7" oninput="updateAccentFromHex(this.value)" style="width: 100px; text-align: center;">
+        </div>
     </div>
 
-    <hr>
+    <div style="margin-top: 20px;">
+        <label for="bgPicker">Background Color:</label>
+        <div class="input-row">
+            <input type="color" id="bgPicker" oninput="updateBgPreview(this.value)">
+            <input type="text" id="bgHex" placeholder="000000" maxlength="7" oninput="updateBgFromHex(this.value)" style="width: 100px; text-align: center;">
+        </div>
+    </div>
+
+    <hr style="border: 1px solid var(--primary-highlight-color); margin: 30px 0;">
     <h3>Import timetable image</h3>
-    <div class="import-box">
-      <input type="file" id="timetable-image" accept="image/*">
-      <select id="import-week" aria-label="Week to import"><option>Week 1</option><option>Week 2</option></select>
-      <br><button class="btn" type="button" id="import-timetable">Read image</button>
-      <p id="import-status" role="status"></p>
-      <div id="import-preview" class="preview" hidden></div>
-      <button class="btn" type="button" id="apply-import" hidden>Apply imported week</button>
+    <p style="font-size: 13px; opacity: 0.8;">Image is read in your browser and is not uploaded. Review the imported entries before saving.</p>
+    <input type="file" id="timetable-image" accept="image/*">
+    <select id="import-week" aria-label="Week to import" style="background: var(--main-bg-color); color: var(--primary-highlight-color); border: 2px solid var(--primary-highlight-color); padding: 8px; border-radius: 8px;">
+        <option>Week 1</option><option>Week 2</option>
+    </select>
+    <button type="button" class="btn-small" id="import-timetable">Read Timetable Image</button>
+    <p id="import-status" role="status" aria-live="polite"></p>
+    <div id="import-preview"></div>
+    <button type="button" class="btn-small" id="apply-import" hidden>Apply Imported Lessons</button>
+
+    <hr style="border: 1px solid var(--primary-highlight-color); margin: 30px 0;">
+    <h3>Timetable Shortcuts</h3>
+    <p style="font-size: 13px; opacity: 0.8;">Create 3 Links for Shortcuts on Mobile Devices</p>
+    <button type="button" class="btn-small" id="generate-siri-btn" onclick="loadSiriLinks()">Get Shortcut Links</button>
+
+    <div id="siri-links-container" style="display: none; margin-top: 15px;">
+        <div class="lesson-input-group">
+            <label>Today's Lessons</label>
+            <div class="lesson-fields">
+                <input type="text" id="siri-link-today" readonly>
+                <button type="button" class="btn-small" style="flex: 0 0 auto;" onclick="copySiriLink('siri-link-today', this)">Copy</button>
+            </div>
+        </div>
+        <div class="lesson-input-group">
+            <label>Tomorrow's Lessons</label>
+            <div class="lesson-fields">
+                <input type="text" id="siri-link-tomorrow" readonly>
+                <button type="button" class="btn-small" style="flex: 0 0 auto;" onclick="copySiriLink('siri-link-tomorrow', this)">Copy</button>
+            </div>
+        </div>
+        <div class="lesson-input-group">
+            <label>Next Lesson</label>
+            <div class="lesson-fields">
+                <input type="text" id="siri-link-next" readonly>
+                <button type="button" class="btn-small" style="flex: 0 0 auto;" onclick="copySiriLink('siri-link-next', this)">Copy</button>
+            </div>
+        </div>
     </div>
 
-    <hr><h3>Timetable Shortcuts</h3><button class="btn" type="button" id="generate-siri">Get Shortcut Links</button> <button class="btn danger" type="button" id="revoke-siri">Revoke old links</button>
-    <div id="siri-links" hidden></div>
-    <hr><h3>Timetable Editor (Week 1 &amp; Week 2)</h3><p>Configure lesson names and http(s) links for each school period.</p>
-    <div id="timetable"></div>
-    <button class="btn" type="button" id="save">Save Settings</button><button class="btn danger" type="button" id="logout">Log Out</button>
-    <p id="message" role="status" aria-live="polite"></p>
-  </main>
+    <hr style="border: 1px solid var(--primary-highlight-color); margin: 30px 0;">
+
+    <h3>Timetable Editor (Week 1 & Week 2)</h3>
+    <p style="font-size: 13px; opacity: 0.8;">Configure names and links for every period of the week.</p>
+
+    <div id="timetable-editor-container">
+    </div>
+
+    <div>
+        <button class="btn" onclick="saveSettings()">Save & Return</button>
+        <button class="btn btn-logout" onclick="logoutUser()">Log Out</button>
+    </div>
+    <p id="status-msg" style="margin-top: 15px; font-weight: bold;"></p>
+</div>
+
 <script>
-  const weeks=['Week 1','Week 2'],days=['Monday','Tuesday','Wednesday','Thursday','Friday'];
-  const periods=day=>Array.from({length:day==='Wednesday'?4:5},(_,i)=>`Period ${i+1}`);
-  const $=id=>document.getElementById(id),root=document.documentElement;
-  let importDraft=null;
-  function applyColor(picker,hex,property){picker.addEventListener('input',()=>{hex.value=picker.value;root.style.setProperty(property,picker.value);});hex.addEventListener('input',()=>{let value=hex.value.trim();if(!value.startsWith('#'))value='#'+value;if(/^#[0-9a-f]{6}$/i.test(value)){root.style.setProperty(property,value);picker.value=value;}});}
-  applyColor($('colorPicker'),$('accentHex'),'--accent');applyColor($('bgPicker'),$('bgHex'),'--bg');
-  async function api(action,extra={}){const res=await fetch('/api/auth',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,...extra})});const data=await res.json();if(res.status===401){location.replace('login.html');throw new Error('Please log in again.');}if(!res.ok||!data.success)throw new Error(data.error||'Request failed.');return data;}
+    const picker = document.getElementById('colorPicker');
+    const hexInput = document.getElementById('accentHex');
+    const bgPicker = document.getElementById('bgPicker');
+    const bgHexInput = document.getElementById('bgHex');
+    const container = document.getElementById('timetable-editor-container');
+    const acToggle = document.getElementById('actoggle');
+    const weeks = ["Week 1", "Week 2"];
+    const days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
+    const defaultPeriods = ["Period 1", "Period 2", "Period 3", "Period 4", "Period 5"];
+    const wednesdayPeriods = ["Period 1", "Period 2", "Period 3", "Period 4"];
+    let loadedSchedule = { "Week 1": {}, "Week 2": {} };
+    let importDraft = {};
 
-  function renderSchedule(schedule){const el=$('timetable');el.replaceChildren();for(const week of weeks){const h=document.createElement('h3');h.textContent=week;el.appendChild(h);for(const day of days){const dh=document.createElement('h4');dh.textContent=day;dh.style.textAlign='left';el.appendChild(dh);for(const period of periods(day)){const lessonData=schedule[week]?.[day]?.[period]||{name:'',link:''};const name=typeof lessonData==='object'?lessonData.name||'':lessonData;const link=typeof lessonData==='object'?lessonData.link||:'';const row=document.createElement('div');row.className='lesson-input';const label=document.createElement('label');label.textContent=period;const fields=document.createElement('div');fields.className='lesson-fields';const nameInput=document.createElement('input');nameInput.type='text';nameInput.className='lesson-name';nameInput.dataset.week=week;nameInput.dataset.day=day;nameInput.dataset.period=period;nameInput.placeholder='Lesson - Room';nameInput.value=name;const linkInput=document.createElement('input');linkInput.type='text';linkInput.className='lesson-link';linkInput.dataset.week=week;linkInput.dataset.day=day;linkInput.dataset.period=period;linkInput.placeholder='Classroom URL';linkInput.value=link;fields.append(nameInput,linkInput);row.append(label,fields);el.appendChild(row);}}}}
+    async function apiRequest(action, extra = {}) {
+        const res = await fetch(`/api/auth?t=${Date.now()}`, {
+            method: 'POST', credentials: 'same-origin',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action, ...extra })
+        });
+        const data = await res.json();
+        if (res.status === 401) { window.location.replace('login.html'); throw new Error('Please log in again.'); }
+        if (!res.ok || !data.success) throw new Error(data.error || 'Request failed.');
+        return data;
+    }
 
-  async function load(){try{const data=await api('get_user');if(data.theme_color){$('colorPicker').value=data.theme_color;$('accentHex').value=data.theme_color;root.style.setProperty('--accent',data.theme_color);}if(data.bg_color){$('bgPicker').value=data.bg_color;$('bgHex').value=data.bg_color;root.style.setProperty('--bg',data.bg_color);}$('autolinks').checked=data.autolinks_enabled!==false;let schedule={'Week 1':{},'Week 2':{}};if(data.schedule){try{schedule=JSON.parse(data.schedule);}catch{}}window.loadedSchedule=schedule;renderSchedule(schedule);}catch(error){$('message').textContent=error.message;}}
-  load();
+    window.addEventListener('DOMContentLoaded', async () => {
+        try {
+            const data = await apiRequest('get_user');
+            if (data.theme_color) {
+                picker.value = data.theme_color;
+                hexInput.value = data.theme_color;
+                document.documentElement.style.setProperty('--primary-highlight-color', data.theme_color);
+            }
+            if (data.bg_color) {
+                bgPicker.value = data.bg_color;
+                bgHexInput.value = data.bg_color;
+                document.documentElement.style.setProperty('--main-bg-color', data.bg_color);
+            }
+            if (data.schedule) {
+                try { loadedSchedule = JSON.parse(data.schedule); } catch (e) { console.error('Stored schedule is invalid JSON.'); }
+            }
+            acToggle.checked = data.autolinks_enabled !== false;
+            renderTimetable();
+        } catch (e) {
+            document.getElementById('status-msg').innerText = e.message;
+        }
+    });
 
-  $('save').addEventListener('click',async()=>{const schedule={'Week 1':{},'Week 2':{}};for(const week of weeks){for(const day of days){schedule[week][day]={};for(const period of periods(day)){const sel=`[data-week="${week}"][data-day="${day}"][data-period="${period}"]`;const name=document.querySelector(`.lesson-name${sel}`),link=document.querySelector(`.lesson-link${sel}`);schedule[week][day][period]={name:name?name.value.trim():'',link:link?link.value.trim():''};}}}try{$('message').textContent='Saving...';const data=await api('update_data',{theme_color:$('colorPicker').value,bg_color:$('bgPicker').value,schedule:JSON.stringify(schedule),autolinks_enabled:$('autolinks').checked});if(data.success){localStorage.setItem('themeColor',$('colorPicker').value);localStorage.setItem('bgColor',$('bgPicker').value);$('message').textContent='Saved successfully!';}}catch(error){$('message').textContent=error.message;}});
-  $('logout').addEventListener('click',async()=>{try{await api('logout');}catch{}localStorage.removeItem('themeColor');localStorage.removeItem('bgColor');location.replace('login.html');});
-  $('generate-siri').addEventListener('click',async()=>{try{const data=await api('get_siri_links');const box=$('siri-links');box.replaceChildren();for(const [label,url] of Object.entries(data.links)){const p=document.createElement('p');const input=document.createElement('input');input.value=url;input.readOnly=true;input.style.width='100%';p.textContent=label+': ';p.appendChild(input);box.appendChild(p);}box.hidden=false;}catch(error){alert(error.message);}});
-  $('revoke-siri').addEventListener('click',async()=>{if(!confirm('Revoke existing Siri shortcut links?'))return;await api('revoke_siri_links');$('siri-links').replaceChildren();});
+    function renderTimetable() {
+        container.replaceChildren();
+        weeks.forEach(week => {
+            let weekDiv = document.createElement('div');
+            weekDiv.innerHTML = `<h3 style="margin-top: 25px; border-bottom: 2px solid var(--primary-highlight-color); padding-bottom: 5px;">${week}</h3>`;
+            days.forEach(day => {
+                let dayDiv = document.createElement('div');
+                dayDiv.style.margin = '15px 0';
+                dayDiv.innerHTML = `<h4 style="text-align: left; margin-bottom: 5px;">${day}</h4>`;
+                const activePeriods = day === 'Wednesday' ? wednesdayPeriods : defaultPeriods;
+                activePeriods.forEach(period => {
+                    const lessonData = loadedSchedule[week]?.[day]?.[period] || { name: '', link: '' };
+                    const lessonName = typeof lessonData === 'object' ? (lessonData.name || '') : lessonData;
+                    const lessonLink = typeof lessonData === 'object' ? (lessonData.link || '') : '';
+                    const row = document.createElement('div');
+                    row.className = 'lesson-input-group';
+                    row.innerHTML = `
+                        <label>${period}</label>
+                        <div class="lesson-fields">
+                            <input type="text" class="lesson-name" data-week="${week}" data-day="${day}" data-period="${period}" placeholder="Lesson Name (e.g. Physics)" value="${lessonName}">
+                            <input type="text" class="lesson-link" data-week="${week}" data-day="${day}" data-period="${period}" placeholder="Classroom URL (https://...)" value="${lessonLink}">
+                        </div>`;
+                    dayDiv.appendChild(row);
+                });
+                weekDiv.appendChild(dayDiv);
+            });
+            container.appendChild(weekDiv);
+        });
+    }
 
-  const subjectNames={phy:'Physics',che:'Chemistry',eng:'English',mat:'Maths',mathematics:'Maths',cpe:'CPE',dt:'DT',bio:'Biology',digict:'DigICT',compsc:'CompSc',art:'Art',wb:'Wellbeing'};
-  const buildingNames={INS:'Inspire',INSC:'Inspire Science',INNS:'Innovate Science',INV:'Investigate',IMA:'Imagine',SPC:'Sports Centre',EX:'Explore',CRE:'Create',CARE:'Care',ENQ:'Enquire',DT:'DT',ART:'Art'};
-  function expandBuilding(code){const match=String(code).match(/^(INSC|INNS|INSC|INS|INV|IMA|SPC|EX|CRE|CARE|ENQ|DT|ART)(.*)$/i);if(!match)return code.trim();const raw=match[1].toUpper;const name=buildingNames[raw]||buildingNames[String(match[1]).toUpperCase()]||match[1];const room=match[2].replace(/^[-\s]+/, '').trim();return room?`${name} ${room}`:name;}
-  function normalizePeriodTitle(text){const periodMatch=text.match(/P([1-5])\b/i);if(!periodMatch)return null;let title=text.replace(/^.*?P[1-5]\b\s*[:\-]?\s*/i,'').trim();title=title.replace(/\s+-\s+\d{2,}[A-Za-z0-9]*$/,'').trim();title=title.replace(/\b(Phy|Che|Eng|Mat|CPE|DT|Bio|DigICT|CompSc|Art|WB)\b/i,(m)=>subjectNames[m.toLowerCase()]||m);return `P${periodMatch[1]}:${title}`;}
+    function updateLivePreview(color) {
+        document.documentElement.style.setProperty('--primary-highlight-color', color);
+        hexInput.value = color;
+    }
+    function updateAccentFromHex(color) {
+        if (!color.startsWith('#')) color = '#' + color;
+        if (color.length === 7) {
+            document.documentElement.style.setProperty('--primary-highlight-color', color);
+            picker.value = color;
+        }
+    }
+    function updateBgPreview(color) {
+        document.documentElement.style.setProperty('--main-bg-color', color);
+        bgHexInput.value = color;
+    }
+    function updateBgFromHex(color) {
+        if (!color.startsWith('#')) color = '#' + color;
+        if (color.length === 7) {
+            document.documentElement.style.setProperty('--main-bg-color', color);
+            bgPicker.value = color;
+        }
+    }
 
-  function previewImported(draft){const box=$('import-preview');box.replaceChildren();for(const day of days){const h=document.createElement('h4');h.textContent=day;box.appendChild(h);for(const period of periods(day)){const key=`${day}|${period}`;const row=document.createElement('div');row.className='preview-row';const label=document.createElement('label');label.textContent=period;const input=document.createElement('input');input.dataset.importKey=key;input.value=draft[key]?.name||'';row.append(label,input);box.appendChild(row);}}box.hidden=false;$('apply-import').hidden=false;}
+    acToggle.addEventListener('change', async () => {
+        try {
+            await apiRequest('update_data', { autolinks_enabled: acToggle.checked });
+            document.getElementById('status-msg').innerText = 'Auto-open setting saved.';
+        } catch (e) {
+            acToggle.checked = !acToggle.checked;
+            document.getElementById('status-msg').innerText = e.message;
+        }
+    });
 
-  $('import-timetable').addEventListener('click',async()=>{const file=$('timetable-image').files[0];if(!file){$('import-status').textContent='Choose a timetable image first.';return;}if(typeof Tesseract==='undefined'){ $('import-status').textContent='OCR library could not load. Check your internet connection and try again.';return;} $('import-status').textContent='Reading image locally. This may take a moment…';try{const result=await Tesseract.recognize(file,'eng',{logger:m=>{if(m.status==='recognizing text')$('import-status').textContent=`Reading… ${Math.round((m.progress||0)*100)}%`;}});const lines=(result.data.lines||[]).map(line=>({text:(line.text||'').replace(/\uFFFD/g,'').trim(),x:(line.bbox?.x0||0),y:(line.bbox?.y0||0),width:(line.bbox?.x1||0)-(line.bbox?.x0||0)})).filter(x=>x.text);const width=result.data.imageWidth||1600;height=result.data.imageHeight||900;const dayXs={};for(const day of days){const found=lines.find(l=>new RegExp(`^${day}$|${day}`,'i').test(l.text)&&l.width>20);if(found)dayXs[day]=found.x+found.width/2;}const fallback=[0.1,0.31,0.51,0.71,0.91].map(v=>v*width);const dayXsArray=days.map((d,i)=>dayXs[d]||fallback[i]);const draft={};for(const line of lines){const pm=line.text.match(/\bP([1-5])\b/i);if(!pm)continue;const cx=line.x+line.width/2;let nearest=0,best=Infinity;dayXsArray.forEach((x,i)=>{const dist=Math.abs(cx-x);if(dist<best){best=dist;nearest=i;}});const day=days[nearest];const title=normalizePeriodTitle(line.text);if(!title)continue;let lessonName=title.split(':')[1].trim();let room='';const roomLines=lines.filter(r=>/room/i.test(r.text)&&Math.abs(r.y-line.y)<Math.max(70,height*0.12)&&Math.abs((r.x+r.width/2)-cx)<width*0.16);for(const roomLine of roomLines){const codeMatch=roomLine.text.match(/(?:INSC|INNS|INS|INV|IMA|SPC|EX|CRE|CARE|ENQ|DT|ART)[A-Za-z0-9-]*\b/i);if(codeMatch){room=expandBuilding(codeMatch[0]);break;}}if(!room&&/\b(WB|Wellbeing)\b/i.test(line.text))room='';const display=room?`${lessonName} - ${room}`:lessonName;if(lessonName&&lessonName.toLowerCase()!=='hg')draft[`${day}|Period ${pm[1]}`]={name:display};}if(!Object.keys(draft).length){$('import-status').textContent='No readable P1–P5 lesson cards were found. Try a clearer or larger screenshot.';return;}$('import-status').textContent=`Found ${Object.keys(draft).length} entries. Review and edit before applying.`;importDraft=draft;previewImported(draft);}catch(error){$('import-status').textContent=`OCR failed: ${error.message||error}`;}});
+    function logoutUser() {
+        apiRequest('logout').catch(e => console.error(e)).finally(() => {
+            localStorage.removeItem('autoclassroom_user');
+            localStorage.removeItem('themeColor');
+            localStorage.removeItem('bgColor');
+            window.location.href = 'login.html';
+        });
+    }
 
-  $('apply-import').addEventListener('click',()=>{if(!importDraft)return;const week=$('import-week').value;const schedule=window.loadedSchedule||{'Week 1':{},'Week 2':{}};schedule[week]=schedule[week]||{};for(const day of days){schedule[week][day]=schedule[week][day]||{};for(const period of periods(day)){const input=document.querySelector(`[data-import-key="${day}|${period}"]`);if(input){const existing=schedule[week][day][period]||{name:'',link:''};schedule[week][day][period]={name:input.value.trim(),link:existing.link||''};}}}window.loadedSchedule=schedule;renderSchedule(schedule);$('import-status').textContent=`Applied ${week} as a draft. Review it, then press Save Settings.`;$('import-preview').hidden=true;$('apply-import').hidden=true;document.querySelector('#timetable').scrollIntoView({behavior:'smooth'});});
+    async function saveSettings() {
+        const statusMsg = document.getElementById('status-msg');
+        const newSchedule = { 'Week 1': {}, 'Week 2': {} };
+        weeks.forEach(week => {
+            newSchedule[week] = {};
+            days.forEach(day => {
+                newSchedule[week][day] = {};
+                const activePeriods = day === 'Wednesday' ? wednesdayPeriods : defaultPeriods;
+                activePeriods.forEach(period => {
+                    const selector = `[data-week="${week}"][data-day="${day}"][data-period="${period}"]`;
+                    const nameInput = document.querySelector(`.lesson-name${selector}`);
+                    const linkInput = document.querySelector(`.lesson-link${selector}`);
+                    newSchedule[week][day][period] = {
+                        name: nameInput ? nameInput.value.trim() : '',
+                        link: linkInput ? linkInput.value.trim() : ''
+                    };
+                });
+            });
+        });
+        statusMsg.style.color = 'var(--primary-highlight-color)';
+        statusMsg.innerText = 'Saving settings to database...';
+        try {
+            await apiRequest('update_data', {
+                theme_color: picker.value,
+                bg_color: bgPicker.value,
+                schedule: JSON.stringify(newSchedule),
+                autolinks_enabled: acToggle.checked
+            });
+            localStorage.setItem('themeColor', picker.value);
+            localStorage.setItem('bgColor', bgPicker.value);
+            statusMsg.innerText = 'Saved successfully! Redirecting...';
+            setTimeout(() => { window.location.href = 'index.html'; }, 800);
+        } catch (e) {
+            statusMsg.innerText = e.message || 'Error saving settings.';
+        }
+    }
+
+    async function loadSiriLinks() {
+        const btn = document.getElementById('generate-siri-btn');
+        btn.innerText = 'Generating...';
+        try {
+            const data = await apiRequest('get_siri_links');
+            document.getElementById('siri-link-today').value = data.links.today;
+            document.getElementById('siri-link-tomorrow').value = data.links.tomorrow;
+            document.getElementById('siri-link-next').value = data.links.next;
+            document.getElementById('siri-links-container').style.display = 'block';
+            btn.innerText = 'Show Siri Links';
+        } catch (e) {
+            alert(e.message || 'Could not generate Siri links.');
+            btn.innerText = 'Get Shortcut Links';
+        }
+    }
+
+    function copySiriLink(inputId, btn) {
+        const input = document.getElementById(inputId);
+        navigator.clipboard.writeText(input.value).then(() => {
+            const oldText = btn.innerText;
+            btn.innerText = 'Copied!';
+            setTimeout(() => { btn.innerText = oldText; }, 1500);
+        }).catch(() => {
+            input.select();
+            document.execCommand('copy');
+        });
+    }
+
+    const subjectNames = { phy: 'Physics', che: 'Chemistry', eng: 'English', mat: 'Maths', cpe: 'CPE', dt: 'DT', bio: 'Biology', digict: 'DigICT', compsc: 'CompSc', art: 'Art' };
+    const buildingNames = { INSC: 'Inspire Science', INNS: 'Innovate Science', INS: 'Inspire', INV: 'Investigate', IMA: 'Imagine', SPC: 'Sports Centre', EX: 'Explore', CRE: 'Create', CARE: 'Care', ENQ: 'Enquire', DT: 'DT', ART: 'Art' };
+
+    function expandRoom(text) {
+        const match = text.match(/\b(INSC|INNS|INS|INV|IMA|SPC|EX|CRE|CARE|ENQ|DT|ART)([A-Z0-9-]*)\b/i);
+        if (!match) return '';
+        const building = buildingNames[match[1].toUpperCase()] || match[1];
+        const room = match[2].replace(/^-/, '').trim();
+        return room ? `${building} ${room}` : building;
+    }
+
+    function parseLessonLine(text) {
+        const periodMatch = text.match(/\bP([1-5])\b\s*[:.]?\s*/i);
+        if (!periodMatch) return null;
+        let title = text.slice(periodMatch.index + periodMatch[0].length).trim();
+        title = title.replace(/\s+[–—-]\s+.*$/, '').trim();
+        title = title.replace(/\b(Phy|Che|Eng|Mat|CPE|DT|Bio|DigICT|CompSc|Art)\b/i, value => subjectNames[value.toLowerCase()] || value);
+        if (!title || /\b(WB|wellbeing|10aICT-ROL)\b/i.test(title) || /^\d{2}[a-z0-9]*$/i.test(title)) return null;
+        if (/^(HG|Break|Lunch)$/i.test(title)) return null;
+        return { period: `Period ${periodMatch[1]}`, title };
+    }
+
+    function drawImportPreview(entries) {
+        const preview = document.getElementById('import-preview');
+        preview.replaceChildren();
+        const heading = document.createElement('h4');
+        heading.textContent = 'Review imported lessons';
+        preview.appendChild(heading);
+        for (const day of days) {
+            for (const period of (day === 'Wednesday' ? wednesdayPeriods : defaultPeriods)) {
+                const key = `${day}|${period}`;
+                if (!entries[key]) continue;
+                const row = document.createElement('div');
+                row.className = 'lesson-input-group';
+                const label = document.createElement('label');
+                label.textContent = `${day} — ${period}`;
+                const input = document.createElement('input');
+                input.type = 'text';
+                input.value = entries[key];
+                input.dataset.importKey = key;
+                input.style.width = '100%';
+                row.append(label, input);
+                preview.appendChild(row);
+            }
+        }
+        document.getElementById('apply-import').hidden = false;
+    }
+
+    document.getElementById('import-timetable').addEventListener('click', async () => {
+        const file = document.getElementById('timetable-image').files[0];
+        const status = document.getElementById('import-status');
+        if (!file) { status.textContent = 'Choose a timetable image first.'; return; }
+        if (!window.Tesseract) { status.textContent = 'OCR could not load. Check your internet connection and try again.'; return; }
+        status.textContent = 'Reading image locally. This may take a moment...';
+        try {
+            const result = await Tesseract.recognize(file, 'eng', { logger: message => {
+                if (message.status === 'recognizing text') status.textContent = `Reading image... ${Math.round((message.progress || 0) * 100)}%`;
+            }});
+            const lines = result.data.lines.map(line => ({ text: line.text.trim(), x: line.bbox.x0, y: line.bbox.y0, right: line.bbox.x1, bottom: line.bbox.y1 })).filter(line => line.text);
+            const imageWidth = result.data.imageWidth || Math.max(...lines.map(line => line.right), 1);
+            const dayCenters = days.map((day, index) => {
+                const heading = lines.find(line => new RegExp(`^${day}$`, 'i').test(line.text));
+                return heading ? (heading.x + heading.right) / 2 : imageWidth * (index + 0.5) / days.length;
+            });
+            const entries = {};
+            for (const line of lines) {
+                const parsed = parseLessonLine(line.text);
+                if (!parsed) continue;
+                const center = (line.x + line.right) / 2;
+                let dayIndex = 0;
+                for (let i = 1; i < dayCenters.length; i++) if (Math.abs(center - dayCenters[i]) < Math.abs(center - dayCenters[dayIndex])) dayIndex = i;
+                const roomLine = lines.filter(candidate => candidate !== line && /room\s*:/i.test(candidate.text) && Math.abs(candidate.y - line.y) < 100 && Math.abs((candidate.x + candidate.right) / 2 - center) < imageWidth / 5).sort((a, b) => Math.abs(a.y - line.y) - Math.abs(b.y - line.y))[0];
+                const room = roomLine ? expandRoom(roomLine.text) : '';
+                entries[`${days[dayIndex]}|${parsed.period}`] = room ? `${parsed.title} - ${room}` : parsed.title;
+            }
+            if (!Object.keys(entries).length) { status.textContent = 'No regular P1–P5 lessons were recognized. Try a clearer image.'; return; }
+            importDraft = entries;
+            status.textContent = `${Object.keys(entries).length} lessons found. Check the preview before applying.`;
+            drawImportPreview(entries);
+        } catch (error) {
+            status.textContent = `Could not read the image: ${error.message || error}`;
+        }
+    });
+
+    document.getElementById('apply-import').addEventListener('click', () => {
+        const week = document.getElementById('import-week').value;
+        const inputs = document.querySelectorAll('[data-import-key]');
+        for (const input of inputs) {
+            const [day, period] = input.dataset.importKey.split('|');
+            const selector = `[data-week="${week}"][data-day="${day}"][data-period="${period}"]`;
+            const nameInput = document.querySelector(`.lesson-name${selector}`);
+            if (!nameInput) continue;
+            nameInput.value = input.value.trim();
+            loadedSchedule[week] = loadedSchedule[week] || {};
+            loadedSchedule[week][day] = loadedSchedule[week][day] || {};
+            loadedSchedule[week][day][period] = loadedSchedule[week][day][period] || { name: '', link: '' };
+            loadedSchedule[week][day][period].name = input.value.trim();
+        }
+        document.getElementById('import-status').textContent = `Imported draft into ${week}. Existing lessons and links for other periods were left unchanged. Review in the timetable editor and press Save & Return.`;
+        document.getElementById('import-preview').replaceChildren();
+        document.getElementById('apply-import').hidden = true;
+        container.scrollIntoView({ behavior: 'smooth' });
+    });
 </script>
+<h3 style="text-align: center; margin-top: 40px;">If you wish to change your username, password, or delete your account,<br> Email <a href="mailto:tbrown.28hdb@clvweb.co.uk" target="_blank" style="color: var(--primary-highlight-color);">tbrown.28hdb@clvweb.co.uk</a></h3>
+
 </body>
 </html>
